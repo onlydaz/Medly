@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.py[cod]
+.cache/
+.env
+.env.*
+models/
+storage/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.db
+*.db-*
+*.sqlite*
+*.faiss
+*.index
+# Chỉ JSON mẫu đã xác minh được phân phối; không commit tài liệu riêng.
+*.pdf
+*.docx
+*.txt
+!requirements.txt
