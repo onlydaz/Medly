@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { BookOpen, Check, ChevronDown, Copy, FileText, LoaderCircle, RefreshCw, Send, ShieldCheck, Square, Stethoscope } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import type { Health, Message, PendingTurn, Source } from '../types';
@@ -19,6 +19,14 @@ interface Props {
 }
 
 const suggestions = ['Cần cọ tay trong bao lâu?', 'Khi nào cần rửa tay?', 'Nếu không có xà phòng và nước sạch thì làm gì?'];
+
+// Không parse lại Markdown của mọi tin nhắn đã lưu khi chỉ có một token mới.
+const MarkdownAnswer = memo(function MarkdownAnswer({ content }: { content: string }) {
+  return <div className="markdown"><ReactMarkdown skipHtml components={{
+    img: ({ alt }) => <span>{alt ? `[Hình ảnh: ${alt}]` : '[Hình ảnh]'}</span>,
+    a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer noopener">{children}</a>,
+  }}>{content}</ReactMarkdown></div>;
+});
 
 export default function Chat(props: Props) {
   const [draft, setDraft] = useState('');
@@ -70,11 +78,7 @@ export default function Chat(props: Props) {
     return <div className="assistant-message">
       <div className="assistant-avatar"><Stethoscope size={18} /></div>
       <div className="assistant-body"><p className="message-author">MediRAG</p>
-        {content ? <div className="markdown"><ReactMarkdown skipHtml components={{
-          // Không tải hình ảnh từ model/tài liệu hoặc thực thi raw HTML.
-          img: ({ alt }) => <span>{alt ? `[Hình ảnh: ${alt}]` : '[Hình ảnh]'}</span>,
-          a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer noopener">{children}</a>,
-        }}>{content}</ReactMarkdown></div> : <p className="thinking">{streaming ? <><LoaderCircle size={16} className="spin" />Đang tìm tài liệu và chuẩn bị câu trả lời…</> : 'Chưa nhận được nội dung câu trả lời.'}</p>}
+        {content ? <MarkdownAnswer content={content} /> : <p className="thinking">{streaming ? <><LoaderCircle size={16} className="spin" />Đang tìm tài liệu và chuẩn bị câu trả lời…</> : 'Chưa nhận được nội dung câu trả lời.'}</p>}
         {sources(items)}
         {content && <button className="copy-button" onClick={() => void copyAnswer(id, content)} aria-label="Sao chép câu trả lời">
           {copied === id ? <Check size={14} /> : <Copy size={14} />}{copied === id ? 'Đã sao chép' : 'Sao chép'}

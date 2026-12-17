@@ -24,9 +24,10 @@ TOP_K = 3
 MAX_QUESTION_CHARS = 1000
 NUM_CTX = 4096
 NUM_PREDICT = 512
+# Dự phòng cho chat template; nội dung được chặn bằng ước lượng byte UTF-8 bảo thủ.
+PROMPT_MARGIN = 256
 TEMPERATURE = 0
 THINK = False
-STREAM = False
 
 API_HOST = "127.0.0.1"
 API_PORT = 8000

@@ -28,7 +28,12 @@ logger = logging.getLogger("medirag")
 def initialize_resources():
     model = pipeline.initialize()
     with closing(database.open_database()) as connection:
-        index, passages, signature = pipeline.sync_index(connection, model)
+        try:
+            index, passages, signature = pipeline.sync_index(connection, model)
+        except (OSError, ValueError, RuntimeError):
+            # Không khóa người dùng khỏi /documents khi cache lỗi hoặc chunk cũ không encode được.
+            logger.exception("Index recovery failed; SQLite is retained")
+            index, passages, signature = None, [], None
     return model, index, passages, signature
 
 
@@ -47,7 +52,7 @@ async def lifespan(app: FastAPI):
         logger.info("Backend stopped")
 
 
-app = FastAPI(title="MediRAG", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="MediRAG", version="1.0.0", lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]"])
 app.add_middleware(
     CORSMiddleware, allow_origins=config.CORS_ORIGINS,
@@ -119,16 +124,19 @@ def health(request: Request):
 def document_operation(state, operation: str, filename=None, data=None, document_id=None):
     """Worker thread: connection riêng, khóa RAG được endpoint giữ bên ngoài."""
     with closing(database.open_database(initialize=False)) as connection:
-        if operation == "list":
-            return database.list_documents(connection)
-        state.index, state.signature = None, None
         if operation == "add":
             doc_id, added, notices = pipeline.ingest_document(connection, state.model, filename, data)
+            changed = added
         else:
             if not database.delete_document(connection, document_id):
                 raise HTTPException(404, "Không tìm thấy tài liệu.")
+            changed = True
+        if changed:
+            state.index, state.signature = None, None
         # Nếu rebuild lỗi, SQLite vẫn giữ bản đã commit và index trong RAM bị vô hiệu hóa.
-        state.index, state.passages, state.signature = pipeline.sync_index(connection, state.model)
+        state.index, state.passages, state.signature = pipeline.sync_index(
+            connection, state.model, state.index, state.signature
+        )
         if operation == "add":
             document = next(item for item in database.list_documents(connection) if item["id"] == doc_id)
             logger.info("Document %s %s", doc_id, "added" if added else "duplicate")
@@ -137,9 +145,10 @@ def document_operation(state, operation: str, filename=None, data=None, document
 
 
 @app.get("/api/documents", response_model=list[DocumentResponse])
-async def list_documents(request: Request):
-    async with request.app.state.rag_lock:
-        return await run_in_threadpool(document_operation, request.app.state, "list")
+def list_documents():
+    # Chỉ đọc SQLite: không cần đợi khóa đang giữ suốt một lượt sinh câu trả lời.
+    with closing(database.open_database(initialize=False)) as connection:
+        return database.list_documents(connection)
 
 
 @app.post("/api/documents", response_model=UploadResponse)
@@ -242,7 +251,12 @@ async def chat(body: ChatRequest, request: Request):
                         return
             except (OSError, ValueError, RuntimeError, sqlite3.Error, HTTPException) as exc:
                 logger.error("Chat stream failed for conversation %s", conversation_id, exc_info=exc)
-                detail = exc.detail if isinstance(exc, HTTPException) else "Sinh câu trả lời thất bại; lượt chưa hoàn tất không được lưu."
+                if isinstance(exc, HTTPException):
+                    detail = exc.detail
+                elif type(exc) is ValueError:
+                    detail = str(exc)
+                else:
+                    detail = "Sinh câu trả lời thất bại; lượt chưa hoàn tất không được lưu."
                 message = StreamEvent(type="error", conversation_id=conversation_id, detail=detail)
                 yield f"event: error\ndata: {message.model_dump_json(exclude_unset=True)}\n\n"
             finally:

@@ -12,7 +12,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="MediRAG — Document RAG CLI")
     parser.add_argument("--sample", action="store_true", help="Demo M1 với mẫu CDC, không dùng SQLite")
     arguments = parser.parse_args()
-    print("MediRAG — Document RAG Pipeline (M2)")
+    print("MediRAG — Document RAG CLI")
     print("Tra cứu kiến thức; không thay thế bác sĩ. Mỗi câu hỏi độc lập.")
     print("Đang load embedding local...")
     connection = None

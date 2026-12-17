@@ -6,10 +6,12 @@ export function errorText(error: unknown): string {
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response;
+  const signal = options.signal ?? ((options.method ?? 'GET') === 'GET' ? AbortSignal.timeout(15000) : undefined);
   try {
-    response = await fetch(`/api${path}`, options);
+    response = await fetch(`/api${path}`, { ...options, signal });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    if (signal?.aborted) throw new Error('Backend chưa phản hồi kịp thời. Máy có thể đang bận; hãy thử tải lại.');
     throw new Error('Không kết nối được backend. Kiểm tra FastAPI đang chạy trên cổng 8000.');
   }
   if (!response.ok) {

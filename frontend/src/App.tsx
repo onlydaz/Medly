@@ -171,8 +171,8 @@ export default function App() {
     } finally {
       streamController.current = null;
       if (mounted.current) {
-        await refreshConversations();
         busyRef.current = false; setBusy(false); setHealthVersion((value) => value + 1);
+        void refreshConversations();
       }
     }
   }

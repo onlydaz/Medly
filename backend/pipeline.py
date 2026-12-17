@@ -114,17 +114,17 @@ def initialize() -> SentenceTransformer:
         "TOP_K", "NUM_CTX", "NUM_PREDICT", "EMBEDDING_MAX_TOKENS",
         "MAX_QUESTION_CHARS", "OLLAMA_CHECK_TIMEOUT", "OLLAMA_TIMEOUT", "CHUNK_SIZE",
         "HISTORY_TURNS", "HISTORY_MAX_CHARS", "MAX_UPLOAD_BYTES", "MAX_REQUEST_BYTES",
-        "MAX_CHAT_BODY_BYTES",
+        "MAX_CHAT_BODY_BYTES", "PROMPT_MARGIN",
     ):
         value = getattr(config, name)
         if type(value) is not int or value <= 0:
             raise ValueError(f"{name} phải là số nguyên dương trong config.py.")
-    if config.NUM_PREDICT >= config.NUM_CTX:
-        raise ValueError("NUM_PREDICT phải nhỏ hơn NUM_CTX.")
+    if config.NUM_PREDICT + config.PROMPT_MARGIN >= config.NUM_CTX:
+        raise ValueError("NUM_CTX phải lớn hơn NUM_PREDICT cộng PROMPT_MARGIN.")
     if type(config.CHUNK_OVERLAP) is not int or not 0 <= config.CHUNK_OVERLAP < config.CHUNK_SIZE:
         raise ValueError("CHUNK_OVERLAP phải là số nguyên từ 0 đến CHUNK_SIZE - 1.")
-    if config.STREAM or config.THINK:
-        raise ValueError("CLI yêu cầu STREAM=False và THINK=False.")
+    if config.THINK:
+        raise ValueError("MediRAG yêu cầu THINK=False để dành ngân sách cho câu trả lời.")
     address = urlparse(config.OLLAMA_URL)
     if address.scheme not in ("http", "https") or not address.hostname:
         raise ValueError("OLLAMA_URL phải là URL HTTP hợp lệ của Ollama local.")
@@ -263,9 +263,6 @@ def answer_events(
         raise RuntimeError("Ollama trả danh sách model không hợp lệ.")
     if not any(item.get("name") == config.LLM_MODEL for item in models):
         raise RuntimeError(f"Chưa có model {config.LLM_MODEL} trong Ollama. Xem bước tải model trong README.")
-    context = json.dumps(
-        [{"id": item["id"], "text": item["text"]} for item in sources], ensure_ascii=False
-    )
     system_prompt = (
         "Bạn là MediRAG, công cụ tra cứu kiến thức y tế. Trả lời ngắn gọn bằng tiếng Việt, "
         "chỉ sử dụng thông tin được nêu rõ trong các đoạn tham khảo. "
@@ -278,15 +275,33 @@ def answer_events(
         " Lịch sử hội thoại chỉ dùng để hiểu ý định và tham chiếu của câu hỏi nối tiếp, "
         "không phải nguồn kiến thức y tế. Chỉ các đoạn tham khảo ở lượt hiện tại là bằng chứng."
     )
+    # Không dùng E5 tokenizer để đếm token Qwen. Byte UTF-8 là ước lượng chặn trên
+    # bảo thủ cho byte-level BPE của Qwen3; không phải số token đã đo từ Ollama.
+    history = [dict(item) for item in history]
+    budget = config.NUM_CTX - config.NUM_PREDICT - config.PROMPT_MARGIN
+    while True:
+        context = json.dumps(
+            [{"id": item["id"], "text": item["text"]} for item in sources], ensure_ascii=False
+        )
+        messages = [
+            {"role": "system", "content": system_prompt},
+            *history,
+            {"role": "user", "content": f"<DU_LIEU_THAM_KHAO>\n{context}\n</DU_LIEU_THAM_KHAO>\n\nCâu hỏi: {question}"},
+        ]
+        estimate = sum(len(item["content"].encode("utf-8")) + 64 for item in messages)
+        if estimate <= budget:
+            break
+        if history:
+            history = history[2:]  # Bỏ lượt cũ nhất trước; không sửa dữ liệu đã lưu.
+        elif len(sources) > 1:
+            sources = sources[:-1]  # Giữ đoạn xếp hạng cao hơn và metadata tương ứng.
+        else:
+            raise ValueError("Câu hỏi và context vượt ngân sách prompt. Hãy rút ngắn câu hỏi hoặc giảm chunk size.")
     payload = {
         "model": config.LLM_MODEL,
         "stream": stream,
         "think": config.THINK,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            *history,
-            {"role": "user", "content": f"<DU_LIEU_THAM_KHAO>\n{context}\n</DU_LIEU_THAM_KHAO>\n\nCâu hỏi: {question}"},
-        ],
+        "messages": messages,
         "options": {
             "num_ctx": config.NUM_CTX,
             "num_predict": config.NUM_PREDICT,
