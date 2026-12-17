@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, Stethoscope } from 'lucide-react';
+import { Menu, RefreshCw } from 'lucide-react';
 import { errorText, request, streamChat } from './api';
 import type { ChatResult, Conversation, ConversationSummary, Health, Message, PendingTurn } from './types';
 import Sidebar from './components/Sidebar';
@@ -43,7 +43,7 @@ export default function App() {
         const result = await request<Health>('/health', { signal: controller.signal });
         if (!disposed) { setHealth(result); setHealthError(''); }
       } catch {
-        if (!disposed) { setHealth(null); setHealthError('Không kết nối được backend'); }
+        if (!disposed) { setHealth(null); setHealthError('Không thể kết nối. Vui lòng thử lại.'); }
       } finally {
         clearTimeout(timeout);
         if (!disposed) timer = setTimeout(check, 20000);
@@ -123,7 +123,7 @@ export default function App() {
     busyRef.current = true; setBusy(true); setError('');
     const controller = new AbortController();
     streamController.current = controller;
-    setPending({ question, answer: '', sources: [], status: 'streaming' });
+    setPending({ question, answer: '', sources: [], status: 'streaming', phase: 'retrieving' });
     let result: ChatResult | null = null;
     let streamError = '';
     try {
@@ -133,17 +133,17 @@ export default function App() {
           activeId.current = event.conversation_id;
           setConversationId(event.conversation_id);
         } else if (event.type === 'sources') {
-          setPending((turn) => turn ? { ...turn, sources: event.sources } : null);
+          setPending((turn) => turn ? { ...turn, sources: event.sources, phase: 'generating' } : null);
         } else if (event.type === 'token') {
-          setPending((turn) => turn ? { ...turn, answer: turn.answer + event.delta } : null);
+          setPending((turn) => turn ? { ...turn, answer: turn.answer + event.delta, phase: 'generating' } : null);
         } else if (event.type === 'done') {
           result = event.result;
           activeId.current = event.result.conversation_id;
           setConversationId(event.result.conversation_id);
           setPending({ question, answer: event.result.answer, sources: event.result.sources,
             status: event.result.saved ? 'syncing' : 'unsaved',
-            detail: event.result.truncated ? 'Câu trả lời bị cắt do giới hạn token. Lượt này chưa được lưu.'
-              : event.result.saved ? undefined : 'Backend chưa lưu lượt này vào lịch sử.' });
+            detail: event.result.truncated ? 'Câu trả lời chưa đầy đủ. Bạn có thể hỏi tiếp để làm rõ.'
+              : event.result.saved ? undefined : 'Chưa thể cập nhật cuộc trò chuyện. Vui lòng tải lại.' });
         } else if (event.type === 'error') {
           if (event.conversation_id != null) {
             activeId.current = event.conversation_id; setConversationId(event.conversation_id);
@@ -156,18 +156,17 @@ export default function App() {
       const completed = result as ChatResult | null;
       if (completed?.saved) {
         try { await syncCurrentConversation(); }
-        catch (cause) {
+        catch {
           setPending((turn) => turn ? { ...turn, status: 'sync-error',
-            detail: `Backend báo đã lưu nhưng chưa tải lại được lịch sử. ${errorText(cause)}` } : null);
+            detail: 'Chưa tải được cuộc trò chuyện mới nhất. Vui lòng thử lại.' } : null);
         }
       } else if (!completed && !streamError) {
-        throw new Error('Không nhận được kết quả hoàn tất.');
+        throw new Error('Câu trả lời chưa hoàn tất. Vui lòng thử lại.');
       }
     } catch (cause) {
       const stopped = controller.signal.aborted;
       if (mounted.current) setPending((turn) => turn ? { ...turn, status: stopped ? 'stopped' : 'error',
-        detail: stopped ? 'Đã dừng nhận trên giao diện. Backend có thể vẫn đang xử lý; lượt này chưa được xác nhận đã lưu.'
-          : `${errorText(cause)} Có thể kiểm tra lại lịch sử đã lưu.` } : null);
+        detail: stopped ? 'Đã dừng nhận câu trả lời.' : errorText(cause) } : null);
     } finally {
       streamController.current = null;
       if (mounted.current) {
@@ -177,24 +176,28 @@ export default function App() {
     }
   }
 
-  const title = conversations.find((item) => item.id === conversationId)?.title ?? 'Cuộc trò chuyện mới';
+  const connectionMessage = healthError || (!health ? 'Đang kết nối…'
+    : !health.embedding_ready || !health.index_ready ? 'Chưa thể đọc tài liệu. Vui lòng thử lại.'
+      : !health.ollama_ready || !health.model_available ? 'Chưa thể trả lời lúc này. Vui lòng thử lại.' : '');
   return <div className="app-shell" onKeyDown={(event) => { if (event.key === 'Escape') setSidebarOpen(false); }}>
     <a className="skip-link" href="#chat-input">Đến ô nhập câu hỏi</a>
     {sidebarOpen && <button className="sidebar-backdrop" aria-label="Đóng thanh bên" onClick={() => setSidebarOpen(false)} />}
     <Sidebar open={sidebarOpen} conversations={conversations} activeId={conversationId} busy={busy}
-      health={health} healthError={healthError} historyLoading={historyLoading} historyError={historyError}
+      historyLoading={historyLoading} historyError={historyError}
       onNew={newConversation} onSelect={selectConversation} onDelete={deleteConversation}
       onDocuments={() => { if (!busyRef.current) { setDocumentsOpen(true); setSidebarOpen(false); } }}
-      onRetryHistory={() => void refreshConversations()} onRetryHealth={() => setHealthVersion((value) => value + 1)}
+      onRetryHistory={() => void refreshConversations()}
       onClose={() => setSidebarOpen(false)} />
     <main className="main-panel">
       <header className="topbar">
         <button className="icon-button mobile-menu" aria-label="Mở thanh bên" aria-controls="sidebar" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}><Menu size={20} /></button>
-        <div className="topbar-title"><Stethoscope size={21} /><div><strong>MediRAG</strong><span>{health?.llm_model ?? 'Chưa xác định model'} · Local AI</span></div></div>
-        <span className="local-label">Dữ liệu trên máy của bạn</span>
+        <span className="topbar-title">MediRAG</span>
+        {connectionMessage && <div className="connection-status" role="status"><span>{connectionMessage}</span>
+          {(healthError || health) && <button className="icon-button" aria-label="Thử kết nối lại" title="Thử kết nối lại" onClick={() => setHealthVersion((value) => value + 1)}><RefreshCw size={15} /></button>}
+        </div>}
       </header>
-      <Chat title={title} conversationId={conversationId} messages={messages} pending={pending} busy={busy} loading={loadingConversation}
-        error={error} health={health} onSend={send} onStop={() => streamController.current?.abort()}
+      <Chat conversationId={conversationId} messages={messages} pending={pending} busy={busy} loading={loadingConversation}
+        error={error} onSend={send} onStop={() => streamController.current?.abort()}
         onDocuments={() => setDocumentsOpen(true)} onReload={reloadSaved} />
     </main>
     {documentsOpen && <Documents onClose={() => { setDocumentsOpen(false); setHealthVersion((value) => value + 1); }} />}

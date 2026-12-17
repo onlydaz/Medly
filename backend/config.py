@@ -2,10 +2,12 @@
 
 from pathlib import Path
 
-LLM_MODEL = "qwen3:4b"
+LLM_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 OLLAMA_URL = "http://127.0.0.1:11434"
-OLLAMA_CHECK_TIMEOUT = 10
-OLLAMA_TIMEOUT = 180
+OLLAMA_CHECK_TIMEOUT = 5
+OLLAMA_TIMEOUT = 60  # Giới hạn chờ một lần đọc từ Ollama, kể cả trước token đầu.
+OLLAMA_GENERATION_TIMEOUT = 180  # Deadline tổng; được kiểm tra giữa các dòng NDJSON.
+KEEP_ALIVE = "10m"
 
 EMBEDDING_MODEL = "intfloat/multilingual-e5-small"
 EMBEDDING_DEVICE = "cpu"
@@ -21,13 +23,16 @@ INDEX_PATH = STORAGE_DIR / "chunks.faiss"
 CHUNK_SIZE = 256
 CHUNK_OVERLAP = 40
 TOP_K = 3
+# Cosine E5 không phải xác suất. Chỉ đặt ngưỡng sau khi đối chiếu log với tài liệu thực.
+MIN_RETRIEVAL_SCORE = None
 MAX_QUESTION_CHARS = 1000
 NUM_CTX = 4096
-NUM_PREDICT = 512
-# Dự phòng cho chat template; nội dung được chặn bằng ước lượng byte UTF-8 bảo thủ.
-PROMPT_MARGIN = 256
+NUM_PREDICT = 256
+# Ước lượng theo ký tự Unicode, không coi từng byte UTF-8 là một token Qwen.
+PROMPT_CHARS_PER_TOKEN = 2
+# Dự phòng riêng cho chat template và sai số ước lượng.
+PROMPT_MARGIN = 128
 TEMPERATURE = 0
-THINK = False
 
 API_HOST = "127.0.0.1"
 API_PORT = 8000

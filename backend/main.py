@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager, closing
 import logging
 from pathlib import Path
 import sqlite3
+from time import perf_counter
 
 from anyio import CancelScope
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
@@ -181,16 +182,20 @@ async def delete_document(document_id: RecordId, request: Request):
 
 
 def prepare_chat(state, body: ChatRequest):
+    started = perf_counter()
     with closing(database.open_database(initialize=False)) as connection:
-        state.index, state.passages, state.signature = pipeline.sync_index(
-            connection, state.model, state.index, state.signature
-        )
+        # Một worker, mọi thay đổi tài liệu đều giữ rag_lock và cập nhật/vô hiệu hóa index.
+        # Không đọc và băm lại toàn bộ kho cho mỗi lượt chat khi snapshot RAM còn hợp lệ.
+        if state.index is None:
+            state.index, state.passages, state.signature = pipeline.sync_index(connection, state.model)
         conversation_id = body.conversation_id
         if conversation_id is None:
             conversation_id = database.create_conversation(connection, body.question)
         elif connection.execute("SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)).fetchone() is None:
             raise HTTPException(404, "Không tìm thấy hội thoại.")
         history = database.conversation_history(connection, conversation_id)
+    logger.info("ChatPrepare chunks=%d history_messages=%d duration_ms=%.1f",
+                len(state.passages), len(history), (perf_counter() - started) * 1000)
     return conversation_id, history
 
 
@@ -219,8 +224,10 @@ async def chat(body: ChatRequest, request: Request):
     async def events():
         generator = None
         conversation_id = None
+        queued_at = perf_counter()
         # Khóa xuyên suốt stream: tuần tự hóa lượt chat, embeddings và thay đổi FAISS.
         async with state.rag_lock:
+            logger.info("ChatQueue wait_ms=%.1f", (perf_counter() - queued_at) * 1000)
             try:
                 conversation_id, history = await run_in_threadpool(prepare_chat, state, body)
                 metadata = StreamEvent(type="metadata", conversation_id=conversation_id)
@@ -254,6 +261,8 @@ async def chat(body: ChatRequest, request: Request):
                 if isinstance(exc, HTTPException):
                     detail = exc.detail
                 elif type(exc) is ValueError:
+                    detail = str(exc)
+                elif isinstance(exc, RuntimeError):
                     detail = str(exc)
                 else:
                     detail = "Sinh câu trả lời thất bại; lượt chưa hoàn tất không được lưu."

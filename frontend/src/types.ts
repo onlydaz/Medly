@@ -72,5 +72,6 @@ export interface PendingTurn {
   answer: string;
   sources: Source[];
   status: 'streaming' | 'stopped' | 'error' | 'unsaved' | 'syncing' | 'sync-error';
+  phase?: 'retrieving' | 'generating';
   detail?: string;
 }

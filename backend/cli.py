@@ -1,11 +1,13 @@
 r"""Chạy: .\.venv\Scripts\python.exe backend\cli.py [--sample]"""
 
 import argparse
+import logging
 import sqlite3
 import sys
 
 
 def main() -> int:
+    logging.basicConfig(level=logging.INFO)
     for stream in (sys.stdin, sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")

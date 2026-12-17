@@ -7,7 +7,7 @@ Source đã được rà soát tĩnh; chưa xác nhận runtime, độ ổn đ�
 
 ## Features
 
-- Chat React responsive, SSE streaming, Markdown an toàn, sao chép và nguồn mở rộng.
+- Chat React responsive, SSE streaming, Markdown an toàn; nguồn thu gọn cạnh nút sao chép, trạng thái tìm kiếm/sinh trả lời riêng.
 - Upload/kéo thả, liệt kê, xóa PDF/DOCX/TXT tối đa 20 MiB; nhận diện file trùng bằng SHA-256.
 - Multi-turn giới hạn; SQLite lưu các lượt hoàn tất và snapshot nguồn; FAISS lưu đĩa và tự khôi phục.
 - CLI dùng chung RAG với API, có demo CDC; chưa có OCR, authentication hoặc evaluation tự động.
@@ -16,14 +16,17 @@ Source đã được rà soát tĩnh; chưa xác nhận runtime, độ ổn đ�
 
 React, TypeScript, Vite, CSS, Lucide React, react-markdown, Inter local qua Fontsource.
 Python, FastAPI, Pydantic, Uvicorn, sqlite3, FAISS CPU, NumPy, PyMuPDF, python-docx,
-Sentence Transformers (`intfloat/multilingual-e5-small`) và Ollama (`qwen3:4b`).
+Sentence Transformers (`intfloat/multilingual-e5-small`) và Ollama (`qwen3:4b-instruct-2507-q4_K_M`).
 
 ## RAG Pipeline
 
 Tài liệu → đọc/làm sạch → chunk theo token + overlap → SQLite → E5 → FAISS.
 React → FastAPI → câu hỏi + chủ đề lượt trước → retrieval → prompt → Ollama → SSE + nguồn.
 Lịch sử chỉ giúp hiểu câu hỏi nối tiếp, không phải nguồn kiến thức y tế.
-Cấu hình tại `backend/config.py`; prompt được giới hạn bảo thủ, có thể bỏ lượt cũ/nguồn hạng thấp.
+Cấu hình tại `backend/config.py`: context 4096, đầu ra tối đa 256 token, temperature 0, keep_alive `10m`.
+Ngân sách nội dung prompt 3712 token; ước lượng theo 2 ký tự Unicode/token, không phải số token Qwen chính xác.
+Giữ câu hỏi và nguyên chunk nguồn; khi thiếu chỗ, bỏ lượt lịch sử cũ nhất rồi nguồn hạng thấp nhất.
+Nếu câu hỏi và nguồn hạng cao nhất vẫn không vừa, báo thiếu ngân sách context; không cắt nguồn hoặc yêu cầu rút ngắn câu hỏi.
 
 ## Requirements
 
@@ -51,7 +54,7 @@ Pop-Location
 ```
 
 Font được đóng gói trong frontend; không cần CDN khi dùng giao diện React.
-Không có lockfile sinh sẵn vì dependencies chưa được cài; giữ lockfile do npm tạo khi tự setup.
+Giữ `package-lock.json` khi cài dependencies để tái sử dụng phiên bản đã resolve.
 
 ## Run
 
@@ -75,6 +78,11 @@ Vite proxy `/api` đến backend; đổi cổng cần cập nhật proxy/CORS. S
 Nhập tài liệu qua **Quản lý tài liệu** trước khi hỏi; kho API không tự nhập mẫu CLI.
 Dừng nhận hủy kết nối trình duyệt, không bảo đảm LLM đã dừng; đọc lại lịch sử để xác nhận dữ liệu đã lưu.
 Lượt chưa hoàn tất hoặc `saved=false` không được hiển thị như lịch sử đã lưu; lỗi có thể để lại hội thoại rỗng.
+Ollama chờ đọc tối đa 60 giây; deadline sinh 180 giây kiểm tra giữa các dòng (có thể cộng thời gian chờ đọc).
+SSE giao diện tự ngắt nếu im lặng 90 giây hoặc quá 4 phút; upload/xóa có giới hạn chờ 5 phút.
+Log có Embedding/Retrieval (ms), FirstToken từ đầu RAG (`ollama_ms` riêng), Generation tổng và timing gốc Ollama (ns).
+`PromptBudget` ghi ngân sách, token ước lượng, số chunk/lịch sử giữ lại; `prompt_eval_count` từ Ollama giúp đối chiếu ước lượng.
+`ChatQueue`/`ChatPrepare` ghi thời gian chờ/chuẩn bị; `Retrieval` ghi điểm cosine. `MIN_RETRIEVAL_SCORE=None` mặc định không lọc; chỉ đặt ngưỡng sau khi đối chiếu nguồn thực.
 CLI: `.\.venv\Scripts\python.exe backend\cli.py`; `/add "tai lieu.pdf"`, `/list`, `/delete ID`, `exit`.
 Demo mẫu: thêm `--sample`. Backend không tự tải model; POST API cần Content-Length.
 SQLite tại `backend/storage/` là nguồn dữ liệu chính; FAISS có thể rebuild, không tự xóa tài liệu khi recovery lỗi.
