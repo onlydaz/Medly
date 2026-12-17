@@ -77,6 +77,7 @@ class ConversationResponse(BaseModel):
 
 
 class HealthResponse(BaseModel):
+    llm_model: str
     status: Literal["ok", "degraded"]
     backend: Literal["ok"] = "ok"
     embedding_ready: bool

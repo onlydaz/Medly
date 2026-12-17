@@ -111,6 +111,7 @@ def health(request: Request):
         logger.warning("Ollama health check unavailable")
     index_ready = request.app.state.index is not None
     return {"status": "ok" if index_ready and ollama_ready and model_available else "degraded",
+            "llm_model": config.LLM_MODEL,
             "embedding_ready": request.app.state.model is not None, "index_ready": index_ready,
             "ollama_ready": ollama_ready, "model_available": model_available}
 

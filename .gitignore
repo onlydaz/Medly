@@ -22,3 +22,6 @@ storage/
 *.docx
 *.txt
 !requirements.txt
+node_modules/
+frontend/dist/
+*.tsbuildinfo
