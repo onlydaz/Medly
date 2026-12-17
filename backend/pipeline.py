@@ -1,7 +1,11 @@
-"""RAG trong RAM: dữ liệu mẫu → E5 → FAISS → Ollama → câu trả lời và nguồn."""
+"""RAG: SQLite hoặc mẫu M1 → E5 → FAISS → Ollama → câu trả lời và nguồn."""
 
+import hashlib
 import json
+import os
 from http.client import HTTPException
+from pathlib import Path
+import tempfile
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import ProxyHandler, Request, build_opener
@@ -11,6 +15,8 @@ import numpy as np
 from sentence_transformers import SentenceTransformer
 
 import config
+import database
+from documents import chunk_sections, extract_text
 
 
 def load_passages() -> list[dict]:
@@ -102,32 +108,24 @@ def encode_texts(model: SentenceTransformer, texts: list[str], prefix: str) -> n
     return vectors
 
 
-def initialize() -> tuple[SentenceTransformer, faiss.IndexFlatIP, list[dict]]:
-    """Gọi một lần lúc khởi động; giữ model và index cho cả vòng lặp CLI."""
+def initialize() -> SentenceTransformer:
+    """Load embedding một lần. Quản lý tài liệu không cần Ollama đang chạy."""
     for name in (
         "TOP_K", "NUM_CTX", "NUM_PREDICT", "EMBEDDING_MAX_TOKENS",
-        "MAX_QUESTION_CHARS", "OLLAMA_CHECK_TIMEOUT", "OLLAMA_TIMEOUT",
+        "MAX_QUESTION_CHARS", "OLLAMA_CHECK_TIMEOUT", "OLLAMA_TIMEOUT", "CHUNK_SIZE",
     ):
         value = getattr(config, name)
         if type(value) is not int or value <= 0:
             raise ValueError(f"{name} phải là số nguyên dương trong config.py.")
     if config.NUM_PREDICT >= config.NUM_CTX:
         raise ValueError("NUM_PREDICT phải nhỏ hơn NUM_CTX.")
+    if type(config.CHUNK_OVERLAP) is not int or not 0 <= config.CHUNK_OVERLAP < config.CHUNK_SIZE:
+        raise ValueError("CHUNK_OVERLAP phải là số nguyên từ 0 đến CHUNK_SIZE - 1.")
     if config.STREAM or config.THINK:
-        raise ValueError("M1 yêu cầu STREAM=False và THINK=False.")
+        raise ValueError("CLI yêu cầu STREAM=False và THINK=False.")
     address = urlparse(config.OLLAMA_URL)
     if address.scheme not in ("http", "https") or not address.hostname:
         raise ValueError("OLLAMA_URL phải là URL HTTP hợp lệ của Ollama local.")
-    passages = load_passages()
-    response = ollama_json("/api/tags")
-    models = response.get("models")
-    if not isinstance(models, list) or any(not isinstance(item, dict) for item in models):
-        raise RuntimeError("Ollama trả danh sách model không hợp lệ.")
-    if config.LLM_MODEL not in {item.get("name") for item in models}:
-        raise RuntimeError(
-            f"Chưa có model {config.LLM_MODEL} trong Ollama. "
-            "Thực hiện bước tải model trong README trước khi chạy CLI."
-        )
     try:
         model = SentenceTransformer(
             config.EMBEDDING_MODEL,
@@ -141,10 +139,85 @@ def initialize() -> tuple[SentenceTransformer, faiss.IndexFlatIP, list[dict]]:
             "Xem bước tải embedding trong README; nếu đã tải, kiểm tra cache và dependencies. "
             f"Chi tiết: {exc}"
         ) from exc
-    vectors = encode_texts(model, [item["text"] for item in passages], config.PASSAGE_PREFIX)
-    index = faiss.IndexFlatIP(vectors.shape[1])
-    index.add(vectors)
-    return model, index, passages
+    limit = min(config.EMBEDDING_MAX_TOKENS, model.max_seq_length)
+    prefix_tokens = len(model.tokenizer(config.PASSAGE_PREFIX, add_special_tokens=True)["input_ids"])
+    if config.CHUNK_SIZE > limit or config.CHUNK_SIZE - prefix_tokens <= config.CHUNK_OVERLAP:
+        raise ValueError("CHUNK_SIZE/OVERLAP không phù hợp giới hạn embedding và token prefix.")
+    return model
+
+
+def build_index(model: SentenceTransformer, passages: list[dict]) -> faiss.IndexFlatIP:
+    index = faiss.IndexFlatIP(model.get_sentence_embedding_dimension())
+    if passages:
+        vectors = encode_texts(model, [item["text"] for item in passages], config.PASSAGE_PREFIX)
+        index.add(vectors)
+    return index
+
+
+def sync_index(connection, model: SentenceTransformer, index=None, signature=None) -> tuple:
+    """Snapshot có thứ tự từ SQLite; cache sai/thiếu chỉ dẫn đến rebuild index."""
+    passages = database.load_chunks(connection)
+    dimension = model.get_sentence_embedding_dimension()
+    fingerprint = {
+        "format": 1, "model": config.EMBEDDING_MODEL, "dimension": dimension,
+        "prefix": config.PASSAGE_PREFIX, "max_tokens": config.EMBEDDING_MAX_TOKENS,
+        "model_max_tokens": model.max_seq_length, "normalized": True,
+        "passages": passages,
+    }
+    expected = hashlib.sha256(json.dumps(fingerprint, ensure_ascii=False,
+                                        sort_keys=True).encode("utf-8")).hexdigest()
+    if index is not None and signature == expected:
+        return index, passages, expected
+    cached = connection.execute("SELECT signature, sha256 FROM index_cache WHERE id = 1").fetchone()
+    if cached and cached["signature"] == expected:
+        try:
+            data = config.INDEX_PATH.read_bytes()
+            if hashlib.sha256(data).hexdigest() == cached["sha256"]:
+                restored = faiss.deserialize_index(np.frombuffer(data, dtype=np.uint8).copy())
+                if (isinstance(restored, faiss.IndexFlatIP) and restored.d == dimension
+                        and restored.ntotal == len(passages)):
+                    return restored, passages, expected
+        except (OSError, RuntimeError, ValueError):
+            pass  # SQLite không bị thay đổi hoặc xóa khi cache không đọc được.
+
+    rebuilt = build_index(model, passages)
+    data = faiss.serialize_index(rebuilt).tobytes()
+    checksum = hashlib.sha256(data).hexdigest()
+    config.INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        # Bytes IO cũng tránh lỗi đường dẫn Unicode của FAISS native trên Windows.
+        with tempfile.NamedTemporaryFile(dir=config.INDEX_PATH.parent, suffix=".tmp", delete=False) as file:
+            temporary = Path(file.name)
+            file.write(data)
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temporary, config.INDEX_PATH)
+        with connection:
+            connection.execute(
+                "INSERT OR REPLACE INTO index_cache (id, signature, sha256) VALUES (1, ?, ?)",
+                (expected, checksum),
+            )
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+    return rebuilt, passages, expected
+
+
+def ingest_document(connection, model: SentenceTransformer, filename: str) -> tuple[int, bool, list[str]]:
+    path = Path(filename).expanduser().resolve(strict=True)
+    if not path.is_file() or path.suffix.lower() not in {".pdf", ".docx", ".txt"}:
+        raise ValueError("Cần đường dẫn đến file .pdf, .docx hoặc .txt.")
+    data = path.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    duplicate = database.find_duplicate(connection, digest)
+    if duplicate:
+        return duplicate["id"], False, []
+    sections, notices = extract_text(data, path.suffix.lower())
+    chunks = chunk_sections(sections, model.tokenizer,
+                            min(config.EMBEDDING_MAX_TOKENS, model.max_seq_length))
+    document_id = database.add_document(connection, path, digest, chunks)
+    return document_id, True, notices
 
 
 def answer_question(
@@ -154,13 +227,22 @@ def answer_question(
     question = question.strip()
     if not question or len(question) > config.MAX_QUESTION_CHARS:
         raise ValueError(f"Câu hỏi cần từ 1 đến {config.MAX_QUESTION_CHARS} ký tự.")
-    if index.ntotal != len(passages) or not passages:
-        raise ValueError("Index không khớp dữ liệu mẫu; hãy khởi động lại CLI.")
+    if index.ntotal != len(passages):
+        raise ValueError("Index không khớp các chunk; hãy khởi động lại CLI để khôi phục.")
+    if not passages:
+        return {"answer": "Không đủ thông tin: kho tài liệu đang trống. Hãy thêm tài liệu bằng /add.",
+                "sources": [], "truncated": False}
     query = encode_texts(model, [question], config.QUERY_PREFIX)
     _, indices = index.search(query, min(config.TOP_K, index.ntotal))
     sources = [passages[int(i)] for i in indices[0] if 0 <= i < len(passages)]
     if not sources:
         return {"answer": "Không đủ thông tin trong tài liệu để trả lời.", "sources": [], "truncated": False}
+    response = ollama_json("/api/tags")
+    models = response.get("models")
+    if not isinstance(models, list) or any(not isinstance(item, dict) for item in models):
+        raise RuntimeError("Ollama trả danh sách model không hợp lệ.")
+    if not any(item.get("name") == config.LLM_MODEL for item in models):
+        raise RuntimeError(f"Chưa có model {config.LLM_MODEL} trong Ollama. Xem bước tải model trong README.")
     context = json.dumps(
         [{"id": item["id"], "text": item["text"]} for item in sources], ensure_ascii=False
     )

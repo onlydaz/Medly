@@ -1,4 +1,4 @@
-"""Cấu hình duy nhất của MediRAG M1. Đường dẫn độc lập với thư mục chạy."""
+"""Cấu hình duy nhất của MediRAG. Đường dẫn độc lập với thư mục chạy."""
 
 from pathlib import Path
 
@@ -14,6 +14,12 @@ QUERY_PREFIX = "query: "
 PASSAGE_PREFIX = "passage: "
 
 SAMPLE_PASSAGES_PATH = Path(__file__).resolve().parent / "sample_passages.json"
+STORAGE_DIR = Path(__file__).resolve().parent / "storage"
+DATABASE_PATH = STORAGE_DIR / "medirag.sqlite3"
+INDEX_PATH = STORAGE_DIR / "chunks.faiss"
+# CHUNK_SIZE tính cả passage prefix và special tokens; overlap là token nội dung.
+CHUNK_SIZE = 256
+CHUNK_OVERLAP = 40
 TOP_K = 3
 MAX_QUESTION_CHARS = 1000
 NUM_CTX = 4096
