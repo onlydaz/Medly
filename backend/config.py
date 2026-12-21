@@ -23,7 +23,8 @@ INDEX_PATH = STORAGE_DIR / "chunks.faiss"
 CHUNK_SIZE = 256
 CHUNK_OVERLAP = 40
 TOP_K = 3
-# Cosine E5 không phải xác suất. Chỉ đặt ngưỡng sau khi đối chiếu log với tài liệu thực.
+# None tắt filtering; ngưỡng 0.85 gây từ chối sớm sai 1/20 câu trên evaluation M7.
+# Cosine cao không bảo đảm có bằng chứng trả lời; không hiệu chỉnh bằng tập evaluation.
 MIN_RETRIEVAL_SCORE = None
 MAX_QUESTION_CHARS = 1000
 NUM_CTX = 4096
@@ -36,6 +37,7 @@ TEMPERATURE = 0
 
 API_HOST = "127.0.0.1"
 API_PORT = 8000
+PERFORMANCE_LOGGING = True
 CORS_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_REQUEST_BYTES = MAX_UPLOAD_BYTES + 64 * 1024

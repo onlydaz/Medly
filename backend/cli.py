@@ -11,14 +11,14 @@ def main() -> int:
     for stream in (sys.stdin, sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="MediRAG — Document RAG CLI")
+    parser = argparse.ArgumentParser(description="Medly — Document RAG CLI")
     parser.add_argument("--sample", action="store_true", help="Demo M1 với mẫu CDC, không dùng SQLite")
     arguments = parser.parse_args()
-    print("MediRAG — Document RAG CLI")
+    print("Medly — Document RAG CLI")
     print("Tra cứu kiến thức; không thay thế bác sĩ. Mỗi câu hỏi độc lập.")
     print("Đang load embedding local...")
     connection = None
-    index, passages, signature = None, [], None
+    index, passages = None, []
     try:
         import database
         from pipeline import answer_question, build_index, ingest_document, initialize, load_passages, sync_index
@@ -40,7 +40,7 @@ def main() -> int:
         if connection is not None:
             try:
                 print("Đang kiểm tra/khôi phục index từ SQLite...")
-                index, passages, signature = sync_index(connection, model)
+                index, passages, _ = sync_index(connection, model)
             except (OSError, ValueError, RuntimeError, sqlite3.Error) as exc:
                 print(f"Chưa sẵn sàng hỏi đáp: {exc}\nVẫn có thể /list, /add, /delete; SQLite không bị xóa.",
                       file=sys.stderr)
@@ -86,8 +86,8 @@ def main() -> int:
                         print(f"File trùng nội dung đã nhập, ID {document_id}; không nhập lại.\n")
                         continue
                     print(f"Đã lưu tài liệu ID {document_id} vào SQLite. Đang cập nhật index...")
-                    index, signature = None, None
-                    index, passages, signature = sync_index(connection, model)
+                    index = None
+                    index, passages, _ = sync_index(connection, model)
                     print(f"Index sẵn sàng với {len(passages)} chunks.\n")
                     continue
                 if command == "/delete":
@@ -97,25 +97,25 @@ def main() -> int:
                         print("Không tìm thấy ID tài liệu.\n")
                         continue
                     print("Đã xóa bản nhập và chunks khỏi SQLite; giữ nguyên file gốc. Đang cập nhật index...")
-                    index, signature = None, None
-                    index, passages, signature = sync_index(connection, model)
+                    index = None
+                    index, passages, _ = sync_index(connection, model)
                     print(f"Index sẵn sàng với {len(passages)} chunks.\n")
                     continue
                 if question.startswith("/"):
                     print("Lệnh không hợp lệ. Nhập /help để xem cách dùng.\n")
                     continue
-                if connection is not None:
-                    # Đọc snapshot mới để không trả nguồn từ index cũ sau lỗi cập nhật.
-                    index, passages, signature = sync_index(connection, model, index, signature)
+                if connection is not None and index is None:
+                    # Add/delete vô hiệu hóa index trước khi cập nhật; chỉ khôi phục sau lỗi.
+                    index, passages, _ = sync_index(connection, model)
                 result = answer_question(question, model, index, passages)
-                print(f"\nMediRAG: {result['answer']}")
+                print(f"\nMedly: {result['answer']}")
                 if result["truncated"]:
                     print("[Câu trả lời chạm giới hạn token và có thể chưa đầy đủ.]")
                 if result["sources"]:
                     print("\nĐoạn tham khảo được truy xuất (cần đối chiếu với câu trả lời):")
                 for source in result["sources"]:
                     page = f" — trang PDF {source['page']}" if source["page"] is not None else ""
-                    print(f"\n[chunk {source['id']}] {source['filename']}{page}")
+                    print(f"\n[{source['citation_id']}] {source['filename']}{page}")
                     if "source_path" in source:
                         print(f"Tài liệu ID {source['document_id']}: {source['source_path']}")
                     else:
@@ -137,4 +137,4 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except (EOFError, KeyboardInterrupt):
-        print("\nĐã thoát MediRAG.")
+        print("\nĐã thoát Medly.")

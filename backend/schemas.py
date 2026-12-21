@@ -17,6 +17,7 @@ class ChatRequest(BaseModel):
 
 
 class Source(BaseModel):
+    citation_id: int | None = Field(default=None, gt=0)
     id: int
     document_id: int
     filename: str

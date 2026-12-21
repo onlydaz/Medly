@@ -6,6 +6,7 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   --teal: #147d77;
+  --teal-soft: #e7f3f1;
   --line: #e3e7e4;
   --muted: #66716b;
 }
@@ -41,19 +42,22 @@ svg { flex-shrink: 0; }
 .conversation-delete { width: 32px; margin-right: 4px; }
 .main-panel { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .topbar { min-height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 12px 28px; }
-.topbar-title { font-size: 19px; font-weight: 600; letter-spacing: -.5px; color: #255b50; }
+.topbar-title { display: inline-flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 600; letter-spacing: -.5px; color: #255b50; }
+.brand-icon { color: var(--teal); background: var(--teal-soft); border-radius: 6px; padding: 4px; }
+.message-author .brand-icon { border-radius: 4px; padding: 3px; }
 .connection-status { margin-left: auto; display: flex; align-items: center; gap: 6px; max-width: 440px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .chat-scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .chat-content { width: min(100%, 800px); padding: 28px 32px 40px; margin: 0 auto; }
 .welcome { padding: clamp(48px, 16vh, 144px) 0 32px; text-align: center; }
 .welcome h1 { max-width: 620px; margin: 0 auto 22px; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.45; letter-spacing: -.8px; font-weight: 500; text-wrap: balance; }
+.welcome-tagline { margin: -10px 0 16px; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .text-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 6px; background: transparent; color: var(--teal); font-size: 13px; padding: 6px 4px; }
 .text-button:hover:not(:disabled) { color: #105e59; text-decoration: underline; }
 .user-message { display: flex; justify-content: flex-end; margin: 8px 0 32px; }
 .user-message p { max-width: 85%; border-radius: 16px; padding: 12px 18px; background: #f1f3f1; margin: 0; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .assistant-message { margin: 0 0 36px; }
 .assistant-body { min-width: 0; }
-.message-author { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #345f51; }
+.message-author { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #345f51; }
 .markdown { line-height: 1.8; overflow-wrap: anywhere; }
 .markdown > :first-child { margin-top: 0; }
 .markdown > :last-child { margin-bottom: 0; }
@@ -64,8 +68,11 @@ svg { flex-shrink: 0; }
 .markdown pre code { background: transparent; padding: 0; }
 .markdown blockquote { border-left: 2px solid #cbd4ce; margin-left: 0; padding-left: 16px; color: var(--muted); }
 .markdown li { padding-left: 2px; margin-bottom: 6px; }
+.inline-citation { border: 0; background: transparent; color: var(--teal); font: inherit; font-size: .82em; padding: 0 2px; vertical-align: baseline; }
+.inline-citation:hover { text-decoration: underline; }
 .answer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
 .sources { flex-basis: 100%; min-width: 0; }
+.sources-note { margin: 4px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .sources-toggle, .copy-button { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 12px; padding: 6px 0; }
 .sources-toggle:hover, .copy-button:hover { color: var(--teal); }
 .sources-toggle[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
@@ -111,6 +118,10 @@ svg { flex-shrink: 0; }
 .secondary-button:hover:not(:disabled) { background: #f1f4f2; }
 .document-notice { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #3b6553; line-height: 1.65; overflow-wrap: anywhere; }
 .document-warning { font-size: 13px; line-height: 1.65; color: #886328; }
+.upload-batch { list-style: none; padding: 0; margin: 16px 0; }
+.upload-item { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
+.upload-item-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.upload-item-heading > span { flex-shrink: 0; color: var(--muted); }
 .document-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 4px; }
 .document-list-heading h3 { font-size: 13px; font-weight: 500; color: var(--muted); }
 .document-row { display: flex; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }

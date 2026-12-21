@@ -1,4 +1,5 @@
 export interface Source {
+  citation_id?: number | null;
   id: number;
   document_id: number;
   filename: string;

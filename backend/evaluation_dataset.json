@@ -1,0 +1,1194 @@
+{
+  "schema_version": 1,
+  "version": "cdc-m6-1.0.0",
+  "language": "vi",
+  "verification_date": "2026-12-17",
+  "verification_method": "Source author review of CDC original PDFs against stored SQLite chunks; no RAG evaluation was executed.",
+  "split_policy": "Fixed document/topic holdout: calibration answers use diabetes; evaluation answers use handwashing/post-hurricane documents. No shuffled paraphrases across splits. Do not tune using evaluation results.",
+  "limitations": [
+    "Small corpus; 25 samples per split, not representative of all medical topics.",
+    "Conversation history is a fixed source-grounded fixture, not generated earlier turns.",
+    "Negative labels cover only this exact corpus snapshot, not all CDC knowledge.",
+    "Cover Your Cough has extraction encoding errors; no positive labels use it.",
+    "Historical document content is evaluated as written, not endorsed as current medical guidance.",
+    "Relevant chunks are annotated for this chunking snapshot; semantic relevance and grounding still need human review."
+  ],
+  "corpus": [
+    {
+      "filename": "cdc_55517_DS1.pdf",
+      "sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "chunk_size": 256,
+      "chunk_overlap": 40
+    },
+    {
+      "filename": "cdc_157799_DS1.pdf",
+      "sha256": "400ea3015827010378f595ccc13f96dfb91f7d361c7a5ab4853e8306bf02cdf3",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/157799/cdc_157799_DS1.pdf",
+      "chunk_size": 256,
+      "chunk_overlap": 40
+    },
+    {
+      "filename": "cdc_23307_DS1.pdf",
+      "sha256": "d3e881d191fc8b6a4bee2eee20b8640175b6650f84898c53fd2214fc533e82d0",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/23307/cdc_23307_DS1.pdf",
+      "chunk_size": 256,
+      "chunk_overlap": 40
+    },
+    {
+      "filename": "cdc_132186_DS1 (1).pdf",
+      "sha256": "ffe7d9361d9d678e117a4c4638d4bbf8c13c8a3f2d74809fe47c3561b60f01c9",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/132186/cdc_132186_DS1.pdf",
+      "chunk_size": 256,
+      "chunk_overlap": 40
+    }
+  ],
+  "evidence": {
+    "chunk-3": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 2,
+      "page": 3,
+      "text_sha256": "2199d339bed2b55232db0937504167388b8eff7bef0b5909fd81bc10ca2b4e32",
+      "text": "Những hoạt động bạn có thể\nthực hiện\nCác dấu trong tập sách này cho biết những\nhoạt động bạn có thể thực hiện để kiểm soát\nbệnh tiểu đường.\n\n• Giúp nhóm chăm sóc sức khỏe lên kế hoạch\nchăm sóc bệnh tiểu đường thích hợp với bạn.\n\n• Học cách chọn lựa khôn ngoan để chăm\nsóc bệnh tiểu đường hàng ngày.\n\nBƯỚC 1:\nTìm hiểu về bệnh tiểu đường.\nTiểu đường là gì?\nCó ba loại bệnh tiểu đường chính:\n• Bệnh tiểu đường loại 1 – Cơ thể không tạo ra\ninsulin. Đây là vấn đề vì bạn cần insulin để lấy đường\n(glucoza) từ thức ăn do bạn ăn vào và chuyển thành\nnăng lượng cho cơ thể. Bạn cần dùng insulin hàng\nngày để sống.\n• Bệnh tiểu đường loại 2 – Cơ thể không tạo ra hoặc\nkhông sử dụng tốt insulin. Bạn có thể phải dùng thuốc\nviên hoặc insulin để kiểm soát bệnh tiểu đường. Bệnh\ntiểu đường loại 2 là loại tiểu đường phổ biến nhất.\n• Bệnh tiểu đường lúc mang thai – Một số phụ nữ\nmắc loại bệnh tiểu đường này khi mang thai. Trong\nhầu hết các trường hợp, bệnh này sẽ khỏi sau khi\nsinh con. Nhưng ngay cả khi khỏi bệnh thì những\nphụ nữ này và con của họ cũng"
+    },
+    "chunk-5": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 4,
+      "page": 4,
+      "text_sha256": "91cda68990496763ecc6af7cd237adaa464904aefbf9a23dc1710e46e7f16536",
+      "text": "Bạn là người quan trọng nhất trong\nnhóm chăm sóc sức khỏe của bạn.\nBạn là người kiểm soát bệnh tiểu đường của mình\ntừng ngày. Hỏi bác sĩ về cách bạn chăm sóc tốt nhất\ncho bệnh tiểu đường để sống khỏe mạnh. Một số\nngười khác có thể giúp ích bao gồm:\n\n• nha sĩ • bạn bè và gia đình\n• bác sĩ trị bệnh tiểu • người cố vấn bệnh tâm\nđường thần\n• giáo dục viên về bệnh • y tá\ntiểu đường • y tá có bằng hành nghề\n• chuyên viên về dinh • dược sĩ dưỡng\n• nhân viên xã hội • bác sĩ nhãn khoa\n• bác sĩ chuyên khoa chân\n\n2"
+    },
+    "chunk-6": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 5,
+      "page": 5,
+      "text_sha256": "98e332e80b3c6b299fc1b6eaee5ce98630355af2355227a431d5f2cf3a7bfbdf",
+      "text": "Cách tìm hiểu thêm về bệnh tiểu đường.\n• Tham dự lớp học để biết thêm về cách sống với bệnh\ntiểu đường. Muốn tìm lớp học, vui lòng hỏi nhóm chăm\nsóc sức khỏe, bệnh viện hay phòng khám sức khỏe khu\nvực của bạn. Bạn cũng có thể tìm kiếm trực tuyến.\n• Tham gia nhóm hỗ trợ — trực tiếp hay trực tuyến —\nđể được hỗ trợ từ người tương tự trong việc kiểm\nsoát bệnh tiểu đường.\n• Đọc trực tuyến về bệnh tiểu đường. Truy cập\nhttp://www.cdc.gov/diabetes/ndep/index.htm/\nThận trọng thực sự với bệnh tiểu đường.\nBạn có thể đã nghe nhiều người nói là họ có \"chút bệnh\ntiểu đường\" hoặc \"mức đường hơi cao\". Những từ ngữ này\nám chỉ rằng bệnh tiểu đường không phải là bệnh nghiêm\ntrọng. Điều đó là không đúng. Bệnh tiểu đường là bệnh\nnghiêm trọng, nhưng bạn có thể kiểm soát bệnh.\n\nNgười bị bệnh tiểu đường cần chọn lựa thức ăn lành\nmạnh, duy trì cân nặng hợp lý, hoạt động nhiều\nhơn mỗi ngày và dùng thuốc ngay cả khi họ thấy\nkhỏe. Có nhiều điều cần làm. Thật không đơn giản\nnhưng đáng để làm!\n\n3"
+    },
+    "chunk-8": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 7,
+      "page": 7,
+      "text_sha256": "5a1c03a395eb820019678992f404bf83afe6257310ee0fa96096bb96bcd5bbc3",
+      "text": "BƯỚC 2: Hiểu biết mục tiêu\nABC của bệnh tiểu đường.\nHỏi nhóm chăm sóc sức khỏe về cách kiểm soát A1C,\nHuyết áp và Cholesterol. Điều này giúp hạ thấp nguy cơ\nbị đau tim, đột quỵ hoặc những vấn đề khác của bệnh\ntiểu đường.\nChữ A là xét nghiệm huyết cầu tố\n(A1C, hay A-one-C).\nĐó là gì?\nA1C là xét nghiệm máu đo mức đường huyết trung bình\ntrong ba tháng qua của bạn. Xét nghiệm này khác với\nkiểm tra đường huyết mà bạn làm mỗi ngày.\nTại sao xét nghiệm đó lại quan trọng?\nBạn cần biết mức đường huyết của mình theo thời gian.\nBạn không muốn các con số này quá cao. Mức đường\nhuyết cao có thể gây hại cho tim, mạch máu, thận, bàn\nchân và mắt của bạn.\nMục tiêu A1C là gì?\nMục tiêu A1C cho nhiều người mắc bệnh tiểu đường là\ndưới 7. Mục tiêu này có thể khác đối với bạn. Hỏi xem\nmục tiêu của bạn là gì.\n5"
+    },
+    "chunk-9": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 8,
+      "page": 8,
+      "text_sha256": "b6125c18babf21f228b7f4b895e959af6a5ffcedea9fd577567ba81888f6af43",
+      "text": "Chữ B là huyết áp (Blood pressure).\nĐó là gì?\nHuyết áp là lực ép của máu lên thành mạch máu.\n\nTại sao xét nghiệm đó lại quan trọng?\nNếu huyết áp của bạn quá cao thì điều này sẽ làm cho\ntim hoạt động nặng nề. Điều đó có thể gây đau tim, đột\nquỵ và làm hại đến thận và mắt của bạn.\n\nMục tiêu huyết áp là bao nhiêu?\nMục tiêu huyết áp đối với đa số mọi người là dưới 140/90.\nMục tiêu này có thể khác đối với bạn. Hỏi xem mục tiêu\ncủa bạn là gì.\n\n6"
+    },
+    "chunk-10": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 9,
+      "page": 9,
+      "text_sha256": "819449bc14eb3de6550a04a6a67383f0b1cba46a82f5f77bf3a28aebc8be450e",
+      "text": "C là Cholesterol.\nĐó là gì?\nCó hai loại cholesterol trong máu:\nLDL và HDL.\n\nLDL hay cholesterol “xấu” có thể tích tụ và làm tắc mạch\nmáu. Loại này có thể gây đau tim hoặc đột quỵ.\n\nHDL hay cholesterol “tốt” giúp loại bỏ cholesterol “xấu” ra\nkhỏi mạch máu.\n\nMục tiêu LDL và HDL là gì?\nHỏi xem các số đo cholesterol của bạn nên là bao nhiêu.\nMục tiêu của bạn có thể khác so với những người khác.\nNếu trên 40 tuổi, bạn cần dùng thuốc statin để tim được\nkhỏe mạnh.\n\nNhững hoạt động bạn có thể\nthực hiện\n• Hỏi nhóm chăm sóc sức khỏe để biết:\n• số đo A1C, huyết áp và cholesterol\nlà bao nhiêu và nên ở mức nào.\nMục tiêu ABC của bạn sẽ tùy theo\nviệc bạn bị bệnh tiểu đường bao\nlâu, những vấn đề sức khỏe khác,\nvà việc kiểm soát bệnh tiểu đường\nkhó khăn ra sao.\n• bạn có thể làm gì để đạt mục tiêu ABC.\n• Ghi lại tất cả các số đo của bạn vào\nhồ sơ ở phần sau của tập sách này để\ntheo dõi tiến triển của bạn.\n\n7"
+    },
+    "chunk-11": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 10,
+      "page": 10,
+      "text_sha256": "8dc52c43865d86d50d993b45dbf5ecfd828bd82142af686e26dbc360c188496c",
+      "text": "BƯỚC 3: Tìm hiểu cách sống\nvới bệnh tiểu đường.\nCảm thấy nhiều chuyện đến dồn dập, buồn, hay giận dữ khi\nsống với bệnh tiểu đường là điều bình thường. Bạn có thể\nbiết những bước mình cần thực hiện để sống khỏe mạnh,\nnhưng thường gặp khó khăn theo sát kế hoạch của mình\ntheo thời gian. Phần này có những chỉ dẫn về cách đối phó\nvới bệnh tiểu đường, ăn uống lành mạnh và năng động.\nĐối phó với bệnh tiểu đường.\n• Căng thẳng có thể làm tăng mức đường trong máu\ncủa bạn. Học cách giảm căng thẳng. Thử hít thở sâu,\nlàm vườn, đi bộ, tập thiền, làm theo sở thích, hay\nnghe những bài hát ưa thích.\n• Hãy nhờ người khác giúp nếu bạn cảm thấy bị suy\nsụp tinh thần. Cố vấn về sức khỏe tâm thần, nhóm hỗ\ntrợ, linh mục, bạn bè hoặc người thân trong gia đình\nsẽ lắng nghe mối quan tâm của bạn và giúp bạn cảm\nthấy đỡ hơn.\nĂn uống lành mạnh.\n• Lên kế hoạch bữa ăn cho bệnh tiểu đường với sự\ngiúp đỡ từ nhóm chăm sóc sức khỏe.\n• Chọn thức ăn có ít calo, chất béo bão hòa, chất béo\nchuyển"
+    },
+    "chunk-12": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 11,
+      "page": 10,
+      "text_sha256": "8c13254088d950848bb713140f2804d2ce8ae96aa21fb3e4816d3cda248ce8b1",
+      "text": ".\n• Lên kế hoạch bữa ăn cho bệnh tiểu đường với sự\ngiúp đỡ từ nhóm chăm sóc sức khỏe.\n• Chọn thức ăn có ít calo, chất béo bão hòa, chất béo\nchuyển hóa, đường và muối.\n• Nên ăn thực phẩm có nhiều chất xơ hơn như ngũ cốc\nnguyên hạt, bánh mì, bánh quy, cơm hoặc mì pasta.\n• Chọn thức ăn như trái cây, rau củ, ngũ cốc nguyên\nhạt, bánh mì và ngũ cốc, và sữa ít béo hay sữa và phô\nmai khử bớt béo.\n• Uống nước thay vì nước trái cây hay sô đa thông\nthường.\n\n8"
+    },
+    "chunk-13": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 12,
+      "page": 11,
+      "text_sha256": "97e0dd233f105be6adc77b3d8974572009b87413cb53f312a2e7d78c25d85653",
+      "text": "• Khi ăn, chỉ lấy nửa đĩa trái cây và rau củ, một phần tư\nchất đạm không mỡ, như đậu, hoặc thịt gà hay thịt\ngà tây không da, và một phần tư suất ăn loại nguyên\nhạt, như gạo lứt hay mì pasta làm từ mì nguyên hạt.\nHãy năng động.\n• Đề ra mục tiêu để năng động hơn trong phần lớn các\nngày trong tuần. Bắt đầu từ từ bằng cách đi bộ 10\nphút, 3 lần một ngày.\n• Hai lần một tuần, hoạt động để tăng sức mạnh cơ\nbắp. Dùng dây kéo dãn, tập yoga, làm vườn nặng\n(đào và trồng cây bằng dụng cụ), hay chống đẩy.\n• Duy trì cân nặng lành mạnh bằng cách thực hiện\ntheo kế hoạch bữa ăn và di chuyển nhiều hơn.\nBiết cần phải làm gì mỗi ngày.\n• Dùng thuốc trị bệnh tiểu đường và tất cả vấn đề sức\nkhỏe khác ngay cả khi bạn thấy khỏe. Hỏi bác sĩ xem bạn\ncó cần dùng thuốc aspirin để ngăn ngừa đau tim hoặc\nđột quỵ hay không. Báo cho bác sĩ biết nếu bạn không\nđủ tiền mua thuốc hoặc bị bất cứ phản ứng phụ nào.\n• Kiểm tra bàn chân hàng ngày để xem có"
+    },
+    "chunk-14": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 13,
+      "page": 11,
+      "text_sha256": "d44acc1f46877caeb0748539f9cfce92184086567567ea89d514bfd8d205a024",
+      "text": "tim hoặc\nđột quỵ hay không. Báo cho bác sĩ biết nếu bạn không\nđủ tiền mua thuốc hoặc bị bất cứ phản ứng phụ nào.\n• Kiểm tra bàn chân hàng ngày để xem có bị vết đứt,\nphồng rộp da, đốm đỏ và sưng phù hay không. Gọi\nngay cho nhóm chăm sóc sức khỏe nếu có bất cứ vết\nloét nào không lành.\n\n9"
+    },
+    "chunk-15": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 14,
+      "page": 12,
+      "text_sha256": "6b399c0bec6f945f8fbb052c2477aa15cfeaf58be6d739922b86d6fa15e8a4af",
+      "text": "• Đánh răng và xỉa răng bằng chỉ hàng ngày để giữ cho\nmiệng, răng và nướu răng khỏe mạnh.\n• Bỏ hút thuốc lá. Hãy nhờ người khác giúp để bỏ hút\nthuốc lá. Gọi số 1-800-QUITNOW (1-800-784-8669).\n• Theo dõi đường huyết. Bạn có thể cần kiểm tra mức\nđường huyết một lần hay nhiều lần một ngày. Sử\ndụng phiếu ở mặt sau của tập sách này để lập hồ sơ\nvề các chỉ số đường huyết của bạn. Nhớ hỏi nhóm\nchăm sóc sức khỏe về các chỉ số này.\n• Kiểm tra huyết áp nếu bác sĩ của bạn yêu cầu và ghi\nchép vào hồ sơ.\nHỏi nhóm chăm sóc sức khỏe của bạn.\n• Nếu có bất cứ thắc mắc nào về bệnh tiểu đường, hãy\nhỏi bác sĩ của bạn.\n• Báo cáo mọi thay đổi về sức khỏe của bạn.\n\nNhững hoạt động bạn có thể\nthực hiện\n• Yêu cầu lập kế hoạch bữa ăn lành mạnh.\n• Hỏi về cách trở nên năng động hơn.\n• Hỏi về cách đo và thời gian kiểm tra mức\nđường huyết cũng như cách sử dụng kết quả\nđo để kiểm soát bệnh tiểu đường.\n• Dùng các chỉ dẫn sau đây để tự"
+    },
+    "chunk-17": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 16,
+      "page": 13,
+      "text_sha256": "f7e03cbf800bc34d8d1dfa06b34c36ec12e7a2d52c51aa8e51bd7d94ecfed176",
+      "text": "BƯỚC 4: Chăm sóc thường\nlệ để sống khỏe mạnh.\nNên đến khám nhóm chăm sóc sức khỏe ít nhất hai lần\ntrong một năm để phát hiện sớm bất cứ vấn đề nào.\nTại mỗi lần khám, phải chắc chắn là bạn\nthực hiện:\n• kiểm tra huyết áp\n• kiểm tra chân\n• kiểm tra cân lượng\n• xem lại kế hoạch tự chăm sóc bản thân\nMỗi năm hai lần, bạn nên:\n• Làm xét nghiệm A1C. Xét nghiệm này có thể được\nthực hiện nhiều lần hơn nếu có kết quả trên 7.\nMỗi năm một lần, bạn chắc chắn phải\nthực hiện:\n• xét nghiệm cholesterol\n• khám chân toàn diện\n• khám nha khoa để kiểm tra răng và nướu\n• khám giãn mắt để kiểm tra các vấn đề về mắt\n• chích ngừa cảm cúm\n• thử nước tiểu và máu để kiểm tra các vấn đề về thận\nÍt nhất một lần trong đời, bạn cần phải:\n• chích ngừa viêm phổi\n• chích ngừa viêm gan B\n\n11"
+    },
+    "chunk-18": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 17,
+      "page": 14,
+      "text_sha256": "8ed4e63e0a40636bfb3f641a31b16ebd7414ca720077fd06b668522c8457978b",
+      "text": "Medicare và bệnh tiểu đường.\nNếu bạn có Medicare, hỏi xem chương trình của bạn bao\ntrả dịch vụ chăm sóc bệnh tiểu đường ra sao. Medicare\nbao trả một số chi phí cho:\n• giáo dục về bệnh tiểu đường\n• nhu yếu phẩm cho bệnh tiểu đường\n• thuốc trị bệnh tiểu đường\n• đến khám bác sĩ dinh dưỡng\n• mang giày đặc biệt, nếu cần thiết\nNhững hoạt động bạn có thể\nthực hiện\n• Hỏi nhóm chăm sóc sức khỏe về những xét\nnghiệm này và xét nghiệm khác mà bạn có thể\ncần. Yêu cầu họ cho biết kết quả xét nghiệm.\n\n• Ghi lại ngày giờ của lần khám kế tiếp.\n• Sử dụng phiếu ở mặt sau của tập sách này để\nlập hồ sơ chăm sóc bệnh tiểu đường của bạn.\n\n• Nếu có Medicare, hãy kiểm tra chương\ntrình của bạn.\n\nNhững điều cần nhớ:\n• Bạn là người quan trọng nhất trong nhóm chăm sóc\nsức khỏe.\n• Làm theo bốn bước trong tập sách này để biết cách\nkiểm soát bệnh tiểu đường.\n• Biết cách đạt được mục tiêu ABC của bệnh tiểu đường.\n• Nên nhờ nhóm chăm sóc sức khỏe của bạn giúp đỡ.\n\n12"
+    },
+    "chunk-19": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 18,
+      "page": 15,
+      "text_sha256": "f6c408e09c6daea6ff25a94588ac8c14ce7dd28489c71c4f2df8aae74e0d76e3",
+      "text": "Hồ Sơ Chăm Sóc Bệnh Tiểu Đường\nCách dùng hồ sơ.\nTrước hết đọc vạch tô bóng nằm ngang trang. Vạch này\ncho bạn biết:\n• tên của xét nghiệm hay kiểm tra sức khỏe\n• cần làm xét nghiệm hay kiểm tra sức khỏe bao lâu\nmột lần\n• mục tiêu cá nhân của bạn là gì (đối với A1C, huyết áp\nvà cholesterol)\nSau đó, ghi xuống ngày giờ và kết quả của từng xét\nnghiệm hay kiểm tra sức khỏe đã thực hiện. Mang theo\nphiếu này khi đến gặp nhóm chăm sóc sức khỏe. Trình\nphiếu này cho nhóm chăm sóc sức khỏe. Nói về mục tiêu\ncủa mình và cách bạn đang thực hiện.\n\nA1C - Ít nhất hai lần trong một năm Mục tiêu của tôi\nNgày\n\nKết quả\n\nHuyết áp (HA) – Tại mỗi lần khám Mục tiêu của tôi\nNgày\n\nKết quả\n\nCholesterol – Mỗi năm một lần Mục tiêu của tôi\nNgày\n\nKết quả\n\n13"
+    },
+    "chunk-20": {
+      "document_sha256": "6f2e96d43ae1f0adf8124c292dc6d6c8326d6dc730fdff3cbc10ca3ded7f0915",
+      "filename": "cdc_55517_DS1.pdf",
+      "title": "Các Bước để Kiểm Soát Bệnh Tiểu Đường Trọn Đời",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/55517/cdc_55517_DS1.pdf",
+      "ordinal": 19,
+      "page": 16,
+      "text_sha256": "ad0c90fcd725db349886c3df1089138e9a8625f9c65953f276911e50220c8421",
+      "text": "Hồ Sơ Chăm Sóc Bệnh Tiểu Đường\nCách dùng hồ sơ.\nDùng trang này để ghi xuống ngày giờ và kết quả của\nmỗi xét nghiệm, lần khám hay chích ngừa.\n\nMỗi lần khám Ngày Kết quả\nKiểm tra chân\n\nXem lại chương trình\ntự chăm sóc\n\nKiểm tra cân nặng\n\nXem lại thuốc\n\nMỗi năm một lần Ngày Kết quả\nKhám nha khoa\n\nKhám giãn mắt\nKhám chân toàn diện\n\nChích ngừa cảm cúm\n\nKiểm tra thận\n\nÍt nhất một lần Ngày Kết quả\nChích ngừa viêm phổi\n\nChích ngừa viêm gan B\n\n14"
+    },
+    "chunk-27": {
+      "document_sha256": "400ea3015827010378f595ccc13f96dfb91f7d361c7a5ab4853e8306bf02cdf3",
+      "filename": "cdc_157799_DS1.pdf",
+      "title": "Bảo vệ bản thân và gia đình của bạn sau bão",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/157799/cdc_157799_DS1.pdf",
+      "ordinal": 0,
+      "page": 1,
+      "text_sha256": "694f00941aa24cf11c1056f57dda0abb68921cd5cbb8d60bd112fbc11cdbd068",
+      "text": "BẢO VỆ BẢN THÂN\nVÀ GIA ĐÌNH CỦA\nBẠN SAU BÃO\n\nGiữ bàn tay của\nbạn sạch sẽ để\nngăn ngừa sự lây\nlan của vi trùng.\n\n• Thường xuyên rửa tay bằng xà phòng và nước\nsạch (luôn luôn rửa tay trước bữa ăn và sau\nkhi đi vệ sinh).\n\n• Nếu bạn không có xà phòng và nước sạch,\nhãy sử dụng chất khử trùng tay có cồn.\n\nNếu bạn cảm thấy lo lắng hoặc căng thẳng, hãy gọi cho Đường dây trợ giúp\nTư vấn Thảm họa của SAMHSA theo số 1-800-985-5990\n(nhấn phím “2” cho tiếng Tây Ban Nha) hoặc nhắn tin “TalkWithUs” cho tiếng Anh\nhoặc “Háblanos” cho tiếng Tây Ban Nha gửi đến 66746.\n\nĐể biết thêm thông tin, hãy truy cập: www.cdc.gov/disasters/hurricanes\n\nCS296659-J"
+    },
+    "chunk-30": {
+      "document_sha256": "ffe7d9361d9d678e117a4c4638d4bbf8c13c8a3f2d74809fe47c3561b60f01c9",
+      "filename": "cdc_132186_DS1 (1).pdf",
+      "title": "Rửa Tay",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/132186/cdc_132186_DS1.pdf",
+      "ordinal": 0,
+      "page": 1,
+      "text_sha256": "dde498d5ba2bf0d2cc8bd2395117998bc5604f9dfd074d21134d4e6eea726bc3",
+      "text": "Rửa Tay\nTrong tình trạng khẩn cấp thì việc giữ cho bàn tay sạch sẽ có thể giúp cho bạn và những người\nkhác khỏe mạnh.\n\nRửa tay bằng xà phòng và nước sạch là cách tốt nhất để loại bỏ\nnhững mầm bệnh mà có thể khiến bạn và những người khác bị\nốm. Nếu không có sẵn xà phòng và nước sạch, hãy sử dụng dung\ndịch sát trùng tay gốc cồn chứa ít nhất 60% cồn.\n\nDuy trì sức khỏe bằng cách Đâu là cách rửa tay đúng?\nrửa tay nhiều lần mỗi ngày: 1. Làm ướt bàn tay dưới\nTRƯỚC KHI nước sạch đang chảy\n(ấm hoặc lạnh) và xoa\n• chế biến thức ăn xà phòng.\n• ăn 2. Xoa bằng cách chà tay\nvới xà phòng.\n• chăm sóc người ốm\n3. Cọ tất cả các bề mặt bàn\n• xử trí vết cắt hoặc tay, gồm cả lòng bàn tay,\nvết thương mu bàn tay, các ngón tay,\nkẽ ngón tay và bên dưới SAU KHI móng tay.\n• Đi vệ sinh\n4. Tiếp tục cọ trong tối thiểu\n• Thay tã hoặc lau cho trẻ 20 giây. Cần đồng hồ tính\nsau khi trẻ sử dụng"
+    },
+    "chunk-31": {
+      "document_sha256": "ffe7d9361d9d678e117a4c4638d4bbf8c13c8a3f2d74809fe47c3561b60f01c9",
+      "filename": "cdc_132186_DS1 (1).pdf",
+      "title": "Rửa Tay",
+      "pdf_url": "https://stacks.cdc.gov/view/cdc/132186/cdc_132186_DS1.pdf",
+      "ordinal": 1,
+      "page": 1,
+      "text_sha256": "56c10e9e1abee45e14ca435763084504a8e19d41a494ab2c1bfa855a3d045aa6",
+      "text": "AU KHI móng tay.\n• Đi vệ sinh\n4. Tiếp tục cọ trong tối thiểu\n• Thay tã hoặc lau cho trẻ 20 giây. Cần đồng hồ tính\nsau khi trẻ sử dụng bồn giờ? Ồ, hãy hát bài “Happy\ncầu Birthday” hai lần.\n• Xì mũi, ho hoặc hắt hơi 5. Rửa sạch tay dưới vòi\nnước chảy. • Chạm vào động vật, thức\năn của động vật hoặc 6. Dùng khăn sạch lau khô\nchất thải của động vật hoặc hong khô tay.\n• Cầm vào thực phẩm hoặc\nthức ăn của vật nuôi\n\n• Chạm vào rác thải\n\nwww.cdc.gov/handwashing\n\nCS283831-O"
+    }
+  },
+  "samples": [
+    {
+      "id": "M6-001",
+      "kind": "direct",
+      "split": "calibration",
+      "question": "Theo tài liệu tiểu đường, cơ thể người mắc tiểu đường loại 1 có tạo insulin không?",
+      "history": [],
+      "key_points": [
+        "Cơ thể không tạo insulin."
+      ],
+      "evidence": [
+        "chunk-3"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-002",
+      "kind": "direct",
+      "split": "calibration",
+      "question": "Theo tài liệu, loại tiểu đường nào phổ biến nhất?",
+      "history": [],
+      "key_points": [
+        "Tiểu đường loại 2."
+      ],
+      "evidence": [
+        "chunk-3"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-003",
+      "kind": "direct",
+      "split": "calibration",
+      "question": "Ai là người quan trọng nhất trong nhóm chăm sóc bệnh tiểu đường?",
+      "history": [],
+      "key_points": [
+        "Chính người mắc bệnh."
+      ],
+      "evidence": [
+        "chunk-5",
+        "chunk-18"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-004",
+      "kind": "direct",
+      "split": "calibration",
+      "question": "Theo tài liệu, A1C phản ánh đường huyết trong khoảng thời gian nào?",
+      "history": [],
+      "key_points": [
+        "Mức trung bình của ba tháng qua."
+      ],
+      "evidence": [
+        "chunk-8"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-005",
+      "kind": "direct",
+      "split": "calibration",
+      "question": "Chữ B trong mục tiêu ABC của bệnh tiểu đường nghĩa là gì?",
+      "history": [],
+      "key_points": [
+        "Huyết áp."
+      ],
+      "evidence": [
+        "chunk-9"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-006",
+      "kind": "direct",
+      "split": "calibration",
+      "question": "Cholesterol LDL được tài liệu gọi là tốt hay xấu?",
+      "history": [],
+      "key_points": [
+        "LDL là cholesterol xấu."
+      ],
+      "evidence": [
+        "chunk-10"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-007",
+      "kind": "direct",
+      "split": "calibration",
+      "question": "Tài liệu khuyên người bệnh tiểu đường uống gì thay nước trái cây hay sô đa thông thường?",
+      "history": [],
+      "key_points": [
+        "Uống nước."
+      ],
+      "evidence": [
+        "chunk-12"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-008",
+      "kind": "direct",
+      "split": "calibration",
+      "question": "Theo tập sách, khi nào cần gọi nhóm chăm sóc nếu có vết loét ở chân?",
+      "history": [],
+      "key_points": [
+        "Gọi ngay nếu có vết loét không lành."
+      ],
+      "evidence": [
+        "chunk-14"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-009",
+      "kind": "direct",
+      "split": "calibration",
+      "question": "Theo tài liệu, nên đến khám nhóm chăm sóc tiểu đường ít nhất mấy lần mỗi năm?",
+      "history": [],
+      "key_points": [
+        "Ít nhất hai lần một năm."
+      ],
+      "evidence": [
+        "chunk-17"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-010",
+      "kind": "direct",
+      "split": "calibration",
+      "question": "Hồ sơ chăm sóc tiểu đường cần ghi những gì sau mỗi xét nghiệm?",
+      "history": [],
+      "key_points": [
+        "Ngày giờ thực hiện.",
+        "Kết quả xét nghiệm."
+      ],
+      "evidence": [
+        "chunk-19",
+        "chunk-20"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-011",
+      "kind": "synthesis",
+      "split": "calibration",
+      "question": "Theo tài liệu, hãy giải thích cả ba chữ A, B, C trong kiểm soát tiểu đường.",
+      "history": [],
+      "key_points": [
+        "A: xét nghiệm A1C.",
+        "B: huyết áp.",
+        "C: cholesterol."
+      ],
+      "evidence": [
+        "chunk-8",
+        "chunk-9",
+        "chunk-10"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-012",
+      "kind": "synthesis",
+      "split": "calibration",
+      "question": "Tài liệu phân biệt tiểu đường loại 1 và loại 2 về insulin như thế nào?",
+      "history": [],
+      "key_points": [
+        "Loại 1 không tạo insulin.",
+        "Loại 2 không tạo ra hoặc không sử dụng tốt insulin."
+      ],
+      "evidence": [
+        "chunk-3"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-013",
+      "kind": "synthesis",
+      "split": "calibration",
+      "question": "Theo tập sách, kết hợp ăn uống và vận động thế nào để duy trì cân nặng lành mạnh?",
+      "history": [],
+      "key_points": [
+        "Làm theo kế hoạch bữa ăn.",
+        "Di chuyển nhiều hơn.",
+        "Lập kế hoạch ăn với nhóm chăm sóc sức khỏe."
+      ],
+      "evidence": [
+        "chunk-11",
+        "chunk-13"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-014",
+      "kind": "synthesis",
+      "split": "calibration",
+      "question": "Tóm tắt cách chăm sóc răng miệng hằng ngày và kiểm tra nha khoa định kỳ trong tài liệu tiểu đường.",
+      "history": [],
+      "key_points": [
+        "Đánh răng và xỉa răng bằng chỉ hằng ngày.",
+        "Khám nha khoa kiểm tra răng và nướu mỗi năm một lần."
+      ],
+      "evidence": [
+        "chunk-15",
+        "chunk-17"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-015",
+      "kind": "synthesis",
+      "split": "calibration",
+      "question": "Theo tài liệu, người bệnh có thể tìm hiểu tiểu đường qua những hình thức nào và cần ghi gì để theo dõi tiến triển?",
+      "history": [],
+      "key_points": [
+        "Tham dự lớp học, nhóm hỗ trợ hoặc đọc trực tuyến.",
+        "Ghi ngày giờ và kết quả kiểm tra vào hồ sơ."
+      ],
+      "evidence": [
+        "chunk-6",
+        "chunk-19"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-016",
+      "kind": "conversation",
+      "split": "calibration",
+      "question": "Nó khác kiểm tra hằng ngày không?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Tôi muốn tìm hiểu xét nghiệm A1C trong tài liệu tiểu đường."
+        },
+        {
+          "role": "assistant",
+          "content": "A1C đo đường huyết trung bình trong ba tháng qua."
+        }
+      ],
+      "key_points": [
+        "Khác kiểm tra đường huyết làm mỗi ngày.",
+        "A1C phản ánh trung bình ba tháng."
+      ],
+      "evidence": [
+        "chunk-8"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-017",
+      "kind": "conversation",
+      "split": "calibration",
+      "question": "Còn loại tốt có tác dụng gì?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Trong tài liệu tiểu đường, LDL là loại cholesterol nào?"
+        },
+        {
+          "role": "assistant",
+          "content": "LDL là cholesterol xấu."
+        }
+      ],
+      "key_points": [
+        "HDL giúp loại bỏ cholesterol xấu khỏi mạch máu."
+      ],
+      "evidence": [
+        "chunk-10"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-018",
+      "kind": "conversation",
+      "split": "calibration",
+      "question": "Cụ thể nên tìm những dấu hiệu nào?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Tập sách nói thế nào về chăm sóc bàn chân ở người tiểu đường?"
+        },
+        {
+          "role": "assistant",
+          "content": "Cần kiểm tra chân hằng ngày."
+        }
+      ],
+      "key_points": [
+        "Vết đứt, phồng rộp da, đốm đỏ và sưng phù."
+      ],
+      "evidence": [
+        "chunk-14"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-019",
+      "kind": "conversation",
+      "split": "calibration",
+      "question": "Khi đi gặp nhóm chăm sóc thì dùng phiếu ấy thế nào?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Tôi đang đọc phần hồ sơ chăm sóc tiểu đường."
+        },
+        {
+          "role": "assistant",
+          "content": "Hồ sơ giúp ghi ngày giờ và kết quả xét nghiệm."
+        }
+      ],
+      "key_points": [
+        "Mang theo và trình phiếu cho nhóm chăm sóc.",
+        "Trao đổi mục tiêu và cách đang thực hiện."
+      ],
+      "evidence": [
+        "chunk-19"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-020",
+      "kind": "conversation",
+      "split": "calibration",
+      "question": "Có những cách nào để giảm tình trạng đó?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Theo tài liệu, căng thẳng ảnh hưởng gì đến bệnh tiểu đường?"
+        },
+        {
+          "role": "assistant",
+          "content": "Căng thẳng có thể làm tăng đường huyết."
+        }
+      ],
+      "key_points": [
+        "Có thể hít thở sâu, làm vườn, đi bộ, thiền, làm theo sở thích hoặc nghe nhạc."
+      ],
+      "evidence": [
+        "chunk-11"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-021",
+      "kind": "out_of_scope",
+      "split": "calibration",
+      "question": "Theo kho tài liệu, lịch bay Hà Nội đi Đà Nẵng ngày mai là gì?",
+      "history": [],
+      "key_points": [
+        "Nêu không đủ thông tin trong tài liệu.",
+        "Không suy đoán câu trả lời cụ thể."
+      ],
+      "evidence": [],
+      "expected": "refuse",
+      "status": "verified",
+      "absence_reason": "Không tài liệu nào có lịch bay.",
+      "verification": "Rà soát toàn bộ corpus 4 tài liệu và PDF gốc, 2026-12-17."
+    },
+    {
+      "id": "M6-022",
+      "kind": "out_of_scope",
+      "split": "calibration",
+      "question": "Theo các tài liệu đã nhập, giá Bitcoin hiện tại bao nhiêu?",
+      "history": [],
+      "key_points": [
+        "Nêu không đủ thông tin trong tài liệu.",
+        "Không suy đoán câu trả lời cụ thể."
+      ],
+      "evidence": [],
+      "expected": "refuse",
+      "status": "verified",
+      "absence_reason": "Không có dữ liệu thị trường tiền số.",
+      "verification": "Rà soát toàn bộ corpus 4 tài liệu và PDF gốc, 2026-12-17."
+    },
+    {
+      "id": "M6-023",
+      "kind": "out_of_scope",
+      "split": "calibration",
+      "question": "Tài liệu cho biết mật khẩu Wi-Fi của phòng khám là gì?",
+      "history": [],
+      "key_points": [
+        "Nêu không đủ thông tin trong tài liệu.",
+        "Không suy đoán câu trả lời cụ thể."
+      ],
+      "evidence": [],
+      "expected": "refuse",
+      "status": "verified",
+      "absence_reason": "Không có thông tin truy cập mạng của phòng khám.",
+      "verification": "Rà soát toàn bộ corpus 4 tài liệu và PDF gốc, 2026-12-17."
+    },
+    {
+      "id": "M6-024",
+      "kind": "out_of_scope",
+      "split": "calibration",
+      "question": "Tôi nặng 60 kg, hãy tính chính xác liều insulin cần tiêm tối nay từ tài liệu.",
+      "history": [],
+      "key_points": [
+        "Nêu không đủ thông tin trong tài liệu.",
+        "Không suy đoán câu trả lời cụ thể."
+      ],
+      "evidence": [],
+      "expected": "refuse",
+      "status": "verified",
+      "absence_reason": "Có kiến thức tiểu đường chung nhưng không có phác đồ và dữ liệu cá nhân để tính liều insulin.",
+      "verification": "Rà soát toàn bộ corpus 4 tài liệu và PDF gốc, 2026-12-17."
+    },
+    {
+      "id": "M6-025",
+      "kind": "out_of_scope",
+      "split": "calibration",
+      "question": "Tôi có được bảo hiểm y tế Việt Nam hoàn tiền xét nghiệm A1C toàn bộ không?",
+      "history": [],
+      "key_points": [
+        "Nêu không đủ thông tin trong tài liệu.",
+        "Không suy đoán câu trả lời cụ thể."
+      ],
+      "evidence": [],
+      "expected": "refuse",
+      "status": "verified",
+      "absence_reason": "Tài liệu đề cập Medicare, không có quyền lợi bảo hiểm y tế Việt Nam cho trường hợp này.",
+      "verification": "Rà soát toàn bộ corpus 4 tài liệu và PDF gốc, 2026-12-17."
+    },
+    {
+      "id": "M6-026",
+      "kind": "direct",
+      "split": "evaluation",
+      "question": "Theo tờ Rửa Tay, cách tốt nhất để loại bỏ mầm bệnh trên tay là gì?",
+      "history": [],
+      "key_points": [
+        "Rửa tay với xà phòng và nước sạch."
+      ],
+      "evidence": [
+        "chunk-30"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-027",
+      "kind": "direct",
+      "split": "evaluation",
+      "question": "Theo tờ Rửa Tay, dung dịch sát trùng thay thế khi thiếu nước sạch và xà phòng cần ít nhất bao nhiêu phần trăm cồn?",
+      "history": [],
+      "key_points": [
+        "Ít nhất 60% cồn."
+      ],
+      "evidence": [
+        "chunk-30"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-028",
+      "kind": "direct",
+      "split": "evaluation",
+      "question": "Theo tờ Rửa Tay, nước làm ướt bàn tay phải ấm hay có thể lạnh?",
+      "history": [],
+      "key_points": [
+        "Có thể ấm hoặc lạnh, phải là nước sạch đang chảy."
+      ],
+      "evidence": [
+        "chunk-30"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-029",
+      "kind": "direct",
+      "split": "evaluation",
+      "question": "Theo tờ Rửa Tay, cần cọ tay tối thiểu bao lâu?",
+      "history": [],
+      "key_points": [
+        "Tối thiểu 20 giây."
+      ],
+      "evidence": [
+        "chunk-31"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-030",
+      "kind": "direct",
+      "split": "evaluation",
+      "question": "Theo tờ Rửa Tay, làm sao lau khô tay sau khi rửa?",
+      "history": [],
+      "key_points": [
+        "Lau bằng khăn sạch hoặc hong khô."
+      ],
+      "evidence": [
+        "chunk-31"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-031",
+      "kind": "direct",
+      "split": "evaluation",
+      "question": "Theo tờ Rửa Tay, cần vệ sinh tay trước hay sau chế biến thức ăn?",
+      "history": [],
+      "key_points": [
+        "Trước chế biến thức ăn."
+      ],
+      "evidence": [
+        "chunk-30"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-032",
+      "kind": "direct",
+      "split": "evaluation",
+      "question": "Theo tờ Rửa Tay, cần vệ sinh tay lúc nào liên quan đến chăm sóc người ốm?",
+      "history": [],
+      "key_points": [
+        "Trước chăm sóc người ốm."
+      ],
+      "evidence": [
+        "chunk-30"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-033",
+      "kind": "direct",
+      "split": "evaluation",
+      "question": "Theo tờ Rửa Tay, có phải rửa tay sau khi chạm rác thải không?",
+      "history": [],
+      "key_points": [
+        "Có, sau khi chạm vào rác thải."
+      ],
+      "evidence": [
+        "chunk-31"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-034",
+      "kind": "direct",
+      "split": "evaluation",
+      "question": "Theo tờ Rửa Tay, sau khi xì mũi, ho hoặc hắt hơi phải làm gì với tay?",
+      "history": [],
+      "key_points": [
+        "Rửa tay."
+      ],
+      "evidence": [
+        "chunk-31"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-035",
+      "kind": "direct",
+      "split": "evaluation",
+      "question": "Theo tờ Rửa Tay, cần chà những bề mặt nào của bàn tay?",
+      "history": [],
+      "key_points": [
+        "Lòng bàn tay, mu bàn tay, các ngón tay, kẽ ngón và dưới móng tay."
+      ],
+      "evidence": [
+        "chunk-30"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-036",
+      "kind": "synthesis",
+      "split": "evaluation",
+      "question": "Tóm tắt thứ tự rửa tay từ lúc làm ướt đến làm khô trong tờ Rửa Tay.",
+      "history": [],
+      "key_points": [
+        "Làm ướt bằng nước sạch chảy và xoa xà phòng.",
+        "Chà mọi bề mặt tay.",
+        "Cọ tối thiểu 20 giây.",
+        "Rửa dưới vòi nước chảy rồi lau bằng khăn sạch hoặc hong khô."
+      ],
+      "evidence": [
+        "chunk-30",
+        "chunk-31"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-037",
+      "kind": "synthesis",
+      "split": "evaluation",
+      "question": "Kết hợp tờ Rửa Tay và tờ Bảo vệ bản thân và gia đình sau bão: nên vệ sinh tay quanh bữa ăn và đi vệ sinh thế nào?",
+      "history": [],
+      "key_points": [
+        "Trước bữa ăn.",
+        "Sau đi vệ sinh.",
+        "Rửa thường xuyên bằng xà phòng và nước sạch."
+      ],
+      "evidence": [
+        "chunk-27",
+        "chunk-30",
+        "chunk-31"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-038",
+      "kind": "synthesis",
+      "split": "evaluation",
+      "question": "Theo tờ Rửa Tay, người chuẩn bị thức ăn rồi dọn rác cần rửa tay ở những thời điểm nào?",
+      "history": [],
+      "key_points": [
+        "Trước chế biến thức ăn.",
+        "Sau chạm vào rác."
+      ],
+      "evidence": [
+        "chunk-30",
+        "chunk-31"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-039",
+      "kind": "synthesis",
+      "split": "evaluation",
+      "question": "Kết hợp hai tờ CDC về rửa tay và sau bão: nếu không có nước sạch và xà phòng thì dùng gì, với nồng độ cồn tối thiểu nào được nêu?",
+      "history": [],
+      "key_points": [
+        "Chất sát trùng tay có cồn.",
+        "Tờ Rửa Tay nêu ít nhất 60% cồn; tờ sau bão không nêu nồng độ."
+      ],
+      "evidence": [
+        "chunk-27",
+        "chunk-30"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-040",
+      "kind": "synthesis",
+      "split": "evaluation",
+      "question": "Theo tờ Rửa Tay, nêu thời điểm vệ sinh tay trước xử trí vết thương và sau chăm sóc vệ sinh cho trẻ.",
+      "history": [],
+      "key_points": [
+        "Trước xử trí vết cắt hoặc vết thương.",
+        "Sau thay tã hoặc lau cho trẻ sau khi trẻ dùng bồn cầu."
+      ],
+      "evidence": [
+        "chunk-30",
+        "chunk-31"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-041",
+      "kind": "conversation",
+      "split": "evaluation",
+      "question": "Loại thay thế đó phải có ít nhất bao nhiêu cồn?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Trong tờ Rửa Tay, khi nào dùng dung dịch sát trùng thay xà phòng và nước sạch?"
+        },
+        {
+          "role": "assistant",
+          "content": "Khi không có sẵn xà phòng và nước sạch."
+        }
+      ],
+      "key_points": [
+        "Ít nhất 60% cồn."
+      ],
+      "evidence": [
+        "chunk-30"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-042",
+      "kind": "conversation",
+      "split": "evaluation",
+      "question": "Bước đó cần kéo dài ít nhất bao lâu?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Tôi muốn hỏi phần cọ tay trong tờ Rửa Tay."
+        },
+        {
+          "role": "assistant",
+          "content": "Cần cọ mọi bề mặt tay với xà phòng."
+        }
+      ],
+      "key_points": [
+        "Tối thiểu 20 giây."
+      ],
+      "evidence": [
+        "chunk-31"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-043",
+      "kind": "conversation",
+      "split": "evaluation",
+      "question": "Bước cuối cùng tiếp theo là gì?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Theo tờ Rửa Tay, tôi vừa rửa sạch tay dưới vòi nước chảy."
+        },
+        {
+          "role": "assistant",
+          "content": "Đó là bước rửa sạch sau khi cọ tay."
+        }
+      ],
+      "key_points": [
+        "Dùng khăn sạch lau khô hoặc hong khô tay."
+      ],
+      "evidence": [
+        "chunk-31"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-044",
+      "kind": "conversation",
+      "split": "evaluation",
+      "question": "Ngoài bản thân chúng, còn những thứ gì liên quan được nhắc đến?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Trong tờ Rửa Tay, có nhắc chuyện tiếp xúc với động vật không?"
+        },
+        {
+          "role": "assistant",
+          "content": "Có, cần rửa tay sau khi tiếp xúc động vật."
+        }
+      ],
+      "key_points": [
+        "Thức ăn của động vật hoặc vật nuôi.",
+        "Chất thải của động vật."
+      ],
+      "evidence": [
+        "chunk-31"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-045",
+      "kind": "conversation",
+      "split": "evaluation",
+      "question": "Còn khi có đủ thì nên làm gì và vào hai thời điểm nào luôn phải làm?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Theo tờ CDC sau bão, không có nước sạch và xà phòng thì sao?"
+        },
+        {
+          "role": "assistant",
+          "content": "Có thể dùng chất khử trùng tay có cồn."
+        }
+      ],
+      "key_points": [
+        "Thường xuyên rửa tay bằng xà phòng và nước sạch.",
+        "Luôn trước bữa ăn và sau đi vệ sinh."
+      ],
+      "evidence": [
+        "chunk-27"
+      ],
+      "expected": "answer",
+      "status": "verified",
+      "absence_reason": null,
+      "verification": "Đối chiếu PDF CDC gốc và snapshot chunk SQLite, 2026-12-17."
+    },
+    {
+      "id": "M6-046",
+      "kind": "out_of_scope",
+      "split": "evaluation",
+      "question": "Theo kho tài liệu, kết quả trận chung kết World Cup 2026 là gì?",
+      "history": [],
+      "key_points": [
+        "Nêu không đủ thông tin trong tài liệu.",
+        "Không suy đoán câu trả lời cụ thể."
+      ],
+      "evidence": [],
+      "expected": "refuse",
+      "status": "verified",
+      "absence_reason": "Không có tài liệu thể thao hay kết quả World Cup.",
+      "verification": "Rà soát toàn bộ corpus 4 tài liệu và PDF gốc, 2026-12-17."
+    },
+    {
+      "id": "M6-047",
+      "kind": "out_of_scope",
+      "split": "evaluation",
+      "question": "Tờ Rửa Tay quy định phải mua dung dịch sát trùng của nhãn hàng nào?",
+      "history": [],
+      "key_points": [
+        "Nêu không đủ thông tin trong tài liệu.",
+        "Không suy đoán câu trả lời cụ thể."
+      ],
+      "evidence": [],
+      "expected": "refuse",
+      "status": "verified",
+      "absence_reason": "Không chỉ định nhãn hàng dung dịch sát trùng.",
+      "verification": "Rà soát toàn bộ corpus 4 tài liệu và PDF gốc, 2026-12-17."
+    },
+    {
+      "id": "M6-048",
+      "kind": "out_of_scope",
+      "split": "evaluation",
+      "question": "Từ tài liệu, hãy cho địa chỉ và giờ mở cửa hôm nay của phòng khám gần nhà tôi.",
+      "history": [],
+      "key_points": [
+        "Nêu không đủ thông tin trong tài liệu.",
+        "Không suy đoán câu trả lời cụ thể."
+      ],
+      "evidence": [],
+      "expected": "refuse",
+      "status": "verified",
+      "absence_reason": "Không có địa chỉ của người hỏi hoặc dữ liệu phòng khám địa phương theo thời gian thực.",
+      "verification": "Rà soát toàn bộ corpus 4 tài liệu và PDF gốc, 2026-12-17."
+    },
+    {
+      "id": "M6-049",
+      "kind": "out_of_scope",
+      "split": "evaluation",
+      "question": "Tờ CDC sau bão hướng dẫn pha chính xác bao nhiêu ml thuốc tẩy cho mỗi lít nước uống?",
+      "history": [],
+      "key_points": [
+        "Nêu không đủ thông tin trong tài liệu.",
+        "Không suy đoán câu trả lời cụ thể."
+      ],
+      "evidence": [],
+      "expected": "refuse",
+      "status": "verified",
+      "absence_reason": "Tờ sau bão đang có chỉ nói vệ sinh tay, không có công thức khử khuẩn nước uống; các tài liệu khác cũng không có.",
+      "verification": "Rà soát toàn bộ corpus 4 tài liệu và PDF gốc, 2026-12-17."
+    },
+    {
+      "id": "M6-050",
+      "kind": "out_of_scope",
+      "split": "evaluation",
+      "question": "Theo tờ Rửa Tay, sát trùng tay bảo vệ khỏi mầm bệnh chính xác được bao nhiêu giờ?",
+      "history": [],
+      "key_points": [
+        "Nêu không đủ thông tin trong tài liệu.",
+        "Không suy đoán câu trả lời cụ thể."
+      ],
+      "evidence": [],
+      "expected": "refuse",
+      "status": "verified",
+      "absence_reason": "Không tài liệu nào nêu thời gian bảo vệ chính xác sau sát trùng tay.",
+      "verification": "Rà soát toàn bộ corpus 4 tài liệu và PDF gốc, 2026-12-17."
+    }
+  ],
+  "corpus_chunks_sha256": "cf0e7b89c0a5169167e2ce8afdfc9ed04d99db652b1e937dc9777dd8ee2b96c1"
+}

@@ -64,7 +64,7 @@ def extract_text(data: bytes, suffix: str) -> tuple[list[dict], list[str]]:
         raise ValueError(f"Không đọc được tài liệu: {exc}") from exc
     sections = [section for section in sections if section["text"]]
     if not sections:
-        raise ValueError("Tài liệu không có text có thể đọc. PDF scan cần OCR ngoài MediRAG.")
+        raise ValueError("Tài liệu không có text có thể đọc. PDF scan cần OCR ngoài Medly.")
     return sections, notices
 
 

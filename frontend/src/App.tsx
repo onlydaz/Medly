@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, RefreshCw } from 'lucide-react';
+import { HeartPulse, Menu, RefreshCw } from 'lucide-react';
 import { errorText, request, streamChat } from './api';
 import type { ChatResult, Conversation, ConversationSummary, Health, Message, PendingTurn } from './types';
 import Sidebar from './components/Sidebar';
@@ -191,7 +191,7 @@ export default function App() {
     <main className="main-panel">
       <header className="topbar">
         <button className="icon-button mobile-menu" aria-label="Mở thanh bên" aria-controls="sidebar" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}><Menu size={20} /></button>
-        <span className="topbar-title">MediRAG</span>
+        <span className="topbar-title"><HeartPulse className="brand-icon" size={28} aria-hidden="true" />Medly</span>
         {connectionMessage && <div className="connection-status" role="status"><span>{connectionMessage}</span>
           {(healthError || health) && <button className="icon-button" aria-label="Thử kết nối lại" title="Thử kết nối lại" onClick={() => setHealthVersion((value) => value + 1)}><RefreshCw size={15} /></button>}
         </div>}

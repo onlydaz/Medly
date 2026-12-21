@@ -17,7 +17,7 @@ storage/
 *.sqlite*
 *.faiss
 *.index
-# Chỉ JSON mẫu đã xác minh được phân phối; không commit tài liệu riêng.
+# Không đưa tài liệu người dùng lên Git.
 *.pdf
 *.docx
 *.txt
@@ -25,3 +25,5 @@ storage/
 node_modules/
 frontend/dist/
 *.tsbuildinfo
+*.tmp
+*.log

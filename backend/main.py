@@ -6,6 +6,7 @@ import logging
 from pathlib import Path
 import sqlite3
 from time import perf_counter
+from uuid import uuid4
 
 from anyio import CancelScope
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
@@ -53,7 +54,7 @@ async def lifespan(app: FastAPI):
         logger.info("Backend stopped")
 
 
-app = FastAPI(title="MediRAG", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Medly", version="0.2.0", lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]"])
 app.add_middleware(
     CORSMiddleware, allow_origins=config.CORS_ORIGINS,
@@ -181,27 +182,48 @@ async def delete_document(document_id: RecordId, request: Request):
     return Response(status_code=204)
 
 
-def prepare_chat(state, body: ChatRequest):
+def prepare_chat(state, body: ChatRequest, perf=None):
     started = perf_counter()
     with closing(database.open_database(initialize=False)) as connection:
         # Một worker, mọi thay đổi tài liệu đều giữ rag_lock và cập nhật/vô hiệu hóa index.
         # Không đọc và băm lại toàn bộ kho cho mỗi lượt chat khi snapshot RAM còn hợp lệ.
         if state.index is None:
+            recovery_started = perf_counter()
             state.index, state.passages, state.signature = pipeline.sync_index(connection, state.model)
+            pipeline.perf_stage(perf, "Index recovery (includes corpus SQL)", recovery_started)
+        sql_started = perf_counter()
         conversation_id = body.conversation_id
         if conversation_id is None:
             conversation_id = database.create_conversation(connection, body.question)
         elif connection.execute("SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)).fetchone() is None:
             raise HTTPException(404, "Không tìm thấy hội thoại.")
         history = database.conversation_history(connection, conversation_id)
-    logger.info("ChatPrepare chunks=%d history_messages=%d duration_ms=%.1f",
-                len(state.passages), len(history), (perf_counter() - started) * 1000)
+        pipeline.perf_stage(perf, "SQLite conversation lookup/history", sql_started)
+    if config.PERFORMANCE_LOGGING:
+        logger.info("ChatPrepare chunks=%d history_messages=%d duration_ms=%.1f",
+                    len(state.passages), len(history), (perf_counter() - started) * 1000)
     return conversation_id, history
 
 
-def persist_result(conversation_id: int, question: str, result: dict):
+def persist_result(conversation_id: int, question: str, result: dict, perf=None):
+    started = perf_counter()
     with closing(database.open_database(initialize=False)) as connection:
         database.save_turn(connection, conversation_id, question, result)
+    pipeline.perf_stage(perf, "Response persistence", started)
+
+
+def finish_performance(perf):
+    if perf is None:
+        return
+    status = perf["status"]
+    if status == "completed" and perf.get("early_refusal"):
+        status = "early_refusal (LLM skipped)"
+    logger.info("[PERF][%s] Request ended: %s; total processing: %.3f s",
+                perf["id"], status, perf_counter() - perf["started"])
+    if perf["stages"]:
+        stage, elapsed = max(perf["stages"].items(), key=lambda item: item[1])
+        logger.info("[PERF][%s] Slowest completed backend stage: %s (%.2f ms)",
+                    perf["id"], stage, elapsed)
 
 
 @app.post("/api/chat", response_model=ChatResponse, responses={
@@ -209,70 +231,98 @@ def persist_result(conversation_id: int, question: str, result: dict):
 })
 async def chat(body: ChatRequest, request: Request):
     state = request.app.state
+    perf = None
+    if config.PERFORMANCE_LOGGING:
+        perf = {"id": uuid4().hex[:8], "started": perf_counter(), "stages": {}, "status": "cancelled"}
+        logger.info("[PERF][%s] Chat request started", perf["id"])
     if not body.stream:
-        async with state.rag_lock:
-            conversation_id, history = await run_in_threadpool(prepare_chat, state, body)
-            result = await run_in_threadpool(
-                pipeline.answer_question, body.question, state.model, state.index, state.passages, history
-            )
-            response = ChatResponse(conversation_id=conversation_id, **result, saved=False)
-            saved = not result["truncated"] and not await request.is_disconnected()
-            if saved:
-                await run_in_threadpool(persist_result, conversation_id, body.question, result)
-            return response.model_copy(update={"saved": saved})
+        queued_at = perf_counter()
+        try:
+            async with state.rag_lock:
+                pipeline.perf_stage(perf, "Queue wait", queued_at)
+                conversation_id, history = await run_in_threadpool(prepare_chat, state, body, perf)
+                result = await run_in_threadpool(
+                    pipeline.answer_question, body.question, state.model, state.index, state.passages, history, perf=perf
+                )
+                response = ChatResponse(conversation_id=conversation_id, **result, saved=False)
+                saved = not result["truncated"] and not await request.is_disconnected()
+                if saved:
+                    await run_in_threadpool(persist_result, conversation_id, body.question, result, perf)
+                if perf is not None:
+                    perf["status"] = "truncated" if result["truncated"] else ("completed" if saved else "cancelled")
+                return response.model_copy(update={"saved": saved})
+        except Exception:
+            if perf is not None:
+                perf["status"] = "error"
+            raise
+        finally:
+            finish_performance(perf)
 
     async def events():
         generator = None
         conversation_id = None
         queued_at = perf_counter()
         # Khóa xuyên suốt stream: tuần tự hóa lượt chat, embeddings và thay đổi FAISS.
-        async with state.rag_lock:
-            logger.info("ChatQueue wait_ms=%.1f", (perf_counter() - queued_at) * 1000)
-            try:
-                conversation_id, history = await run_in_threadpool(prepare_chat, state, body)
-                metadata = StreamEvent(type="metadata", conversation_id=conversation_id)
-                yield f"event: metadata\ndata: {metadata.model_dump_json(exclude_unset=True)}\n\n"
-                generator = pipeline.answer_events(
-                    body.question, state.model, state.index, state.passages, history
-                )
-                while True:
-                    if await request.is_disconnected():
-                        return
-                    event = await run_in_threadpool(next, generator, None)
-                    if event is None:
-                        raise RuntimeError("Pipeline kết thúc sớm.")
-                    if await request.is_disconnected():
-                        return
-                    if event["type"] == "done":
-                        result = {key: event[key] for key in ("answer", "sources", "truncated")}
-                        response = ChatResponse(conversation_id=conversation_id, **result, saved=False)
-                        saved = not result["truncated"]
-                        if saved:
-                            await run_in_threadpool(persist_result, conversation_id, body.question, result)
-                        response = response.model_copy(update={"saved": saved})
-                        message = StreamEvent(type="done", result=response)
+        try:
+            async with state.rag_lock:
+                pipeline.perf_stage(perf, "Queue wait", queued_at)
+                if config.PERFORMANCE_LOGGING:
+                    logger.info("ChatQueue wait_ms=%.1f", (perf_counter() - queued_at) * 1000)
+                try:
+                    conversation_id, history = await run_in_threadpool(prepare_chat, state, body, perf)
+                    metadata = StreamEvent(type="metadata", conversation_id=conversation_id)
+                    yield f"event: metadata\ndata: {metadata.model_dump_json(exclude_unset=True)}\n\n"
+                    generator = pipeline.answer_events(
+                        body.question, state.model, state.index, state.passages, history, perf=perf
+                    )
+                    while True:
+                        if await request.is_disconnected():
+                            return
+                        event = await run_in_threadpool(next, generator, None)
+                        if event is None:
+                            raise RuntimeError("Pipeline kết thúc sớm.")
+                        if await request.is_disconnected():
+                            return
+                        if event["type"] == "done":
+                            result = {key: event[key] for key in ("answer", "sources", "truncated")}
+                            response = ChatResponse(conversation_id=conversation_id, **result, saved=False)
+                            saved = not result["truncated"]
+                            if saved:
+                                await run_in_threadpool(persist_result, conversation_id, body.question, result, perf)
+                            response = response.model_copy(update={"saved": saved})
+                            message = StreamEvent(type="done", result=response)
+                            if perf is not None:
+                                perf["status"] = "truncated" if result["truncated"] else "completed"
+                        else:
+                            message = StreamEvent.model_validate(event)
+                        yield f"event: {message.type}\ndata: {message.model_dump_json(exclude_unset=True)}\n\n"
+                        if message.type == "done":
+                            return
+                except (OSError, ValueError, RuntimeError, sqlite3.Error, HTTPException) as exc:
+                    if perf is not None:
+                        perf["status"] = "error"
+                    logger.error("Chat stream failed for conversation %s", conversation_id, exc_info=exc)
+                    if isinstance(exc, HTTPException):
+                        detail = exc.detail
+                    elif type(exc) is ValueError:
+                        detail = str(exc)
+                    elif isinstance(exc, RuntimeError):
+                        detail = str(exc)
                     else:
-                        message = StreamEvent.model_validate(event)
-                    yield f"event: {message.type}\ndata: {message.model_dump_json(exclude_unset=True)}\n\n"
-                    if message.type == "done":
-                        return
-            except (OSError, ValueError, RuntimeError, sqlite3.Error, HTTPException) as exc:
-                logger.error("Chat stream failed for conversation %s", conversation_id, exc_info=exc)
-                if isinstance(exc, HTTPException):
-                    detail = exc.detail
-                elif type(exc) is ValueError:
-                    detail = str(exc)
-                elif isinstance(exc, RuntimeError):
-                    detail = str(exc)
-                else:
-                    detail = "Sinh câu trả lời thất bại; lượt chưa hoàn tất không được lưu."
-                message = StreamEvent(type="error", conversation_id=conversation_id, detail=detail)
-                yield f"event: error\ndata: {message.model_dump_json(exclude_unset=True)}\n\n"
-            finally:
-                if generator is not None:
-                    # Đóng HTTP stream kể cả khi ASGI hủy lượt do client rời đi.
-                    with CancelScope(shield=True):
-                        await run_in_threadpool(generator.close)
+                        detail = "Sinh câu trả lời thất bại; lượt chưa hoàn tất không được lưu."
+                    message = StreamEvent(type="error", conversation_id=conversation_id, detail=detail)
+                    yield f"event: error\ndata: {message.model_dump_json(exclude_unset=True)}\n\n"
+                finally:
+                    if generator is not None:
+                        # Đóng HTTP stream kể cả khi ASGI hủy lượt do client rời đi.
+                        with CancelScope(shield=True):
+                            await run_in_threadpool(generator.close)
+        except Exception:
+            if perf is not None:
+                perf["status"] = "error"
+            raise
+        finally:
+            finish_performance(perf)
 
     return StreamingResponse(events(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
@@ -309,5 +359,5 @@ if __name__ == "__main__":
     import uvicorn
 
     if config.API_HOST not in {"127.0.0.1", "localhost", "::1"}:
-        raise ValueError("MediRAG chỉ chạy trên địa chỉ loopback local.")
+        raise ValueError("Medly chỉ chạy trên địa chỉ loopback local.")
     uvicorn.run(app, host=config.API_HOST, port=config.API_PORT, workers=1)
